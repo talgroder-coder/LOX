@@ -294,3 +294,6 @@ body.v-light.noscroll .shop{display:none}
 .v-light .buy-in .opt-h{font-weight:800;letter-spacing:-.02em;font-size:clamp(32px,9vw,44px);line-height:1.1;margin-bottom:16px;text-align:center;color:#0A0A0B}
 .v-light .buy-in .opt{margin-top:36px}
 @media(min-width:960px){.v-light .buy-in .opt-h{font-size:48px;margin-bottom:22px}}
+/* Light buy page: "בחרו צבע" right under the images (Tal 21:13) */
+.v-light .buy-in{padding-top:8px}
+.v-light .buy-in>.opt:first-child{margin-top:0}
