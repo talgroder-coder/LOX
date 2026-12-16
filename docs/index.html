@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>LOX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;800&family=IBM+Plex+Sans+Hebrew:wght@200;300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lox.css">
+<style>
+/* ===== Light restyle after fans-legacy.com (Tal, 16 Dec): white + soft lavender, big rounded panels, heavy headings, solid pills ===== */
+:root{--bg:#fff;--ink:#0A0A0B;--mut:#5B5870;--panel:#F4F1FF;--panel2:#fff;--line:rgba(10,10,11,.12);--lav:#C1B6FA;--lav-s:#EDE8FF;--sh:0 18px 40px -22px rgba(60,40,140,.35)}
+body{--logo:#0A0A0B;background:#fff;color:var(--ink)}
+h1,h2,h3{color:var(--ink)}
+.hero h1,.fit h2,.whyh h2,.faqh h2,.pg-head h1,.pg-cta h2,.hcta h2,.buy-more h2,.ord h1{font-weight:800!important;letter-spacing:-.02em}
+
+/* buttons: solid pills, soft shadow */
+.btn.b1,.shop,.hbuy{background:var(--lav);color:#0A0A0B;box-shadow:0 10px 24px -10px rgba(90,70,190,.55);font-weight:700}
+.btn.b2{box-shadow:inset 0 0 0 2px #0A0A0B;color:#0A0A0B;border-color:#0A0A0B;font-weight:700}
+@media(hover:hover){.btn:hover{filter:none;box-shadow:0 14px 28px -12px rgba(90,70,190,.6);transform:translateY(-1px)}}
+.btn:focus-visible,[data-a]:focus-visible,.qa button:focus-visible,.pl-col:focus-visible{outline-color:#0A0A0B}
+
+/* header */
+.top.solid{background:rgba(255,255,255,.94);box-shadow:0 1px 0 rgba(10,10,11,.08)}
+.top .logo,.top .burger,.top.solid .logo,.top.solid .burger{color:#0A0A0B!important}
+.dnav a{color:#0A0A0B}
+.dnav a:hover,.dnav a.on{color:#0A0A0B;background:var(--lav-s)}
+.dcta .b2{color:#0A0A0B}
+.top:not(.solid) .dcta .b1{background:var(--lav);color:#0A0A0B}
+.ann-s .i{color:#0A0A0B}
+
+/* hero */
+.hero{background:#F6F4FC}
+.hero-shade{background:linear-gradient(180deg,rgba(246,244,252,0) 48%,rgba(246,244,252,.94) 78%,#F6F4FC 100%)}
+.shop{min-width:220px;min-height:56px;font-size:18px}
+
+/* reasons */
+.reasons{background:#fff}
+.reasons li b{color:#0A0A0B}
+.reasons li span{color:var(--mut)}
+.reasons li .i{background:var(--lav-s);color:#0A0A0B;box-shadow:none}
+.reasons li+li{border-top-color:rgba(10,10,11,.08)!important}
+
+/* fit check: a big lavender panel, white card on top */
+.fit{background:#fff;padding:20px 0 70px}
+.fit>.w{background:var(--lav);border-radius:40px;padding-block:44px 34px;position:relative;overflow:hidden;max-width:min(1200px,calc(100% - 24px))}
+.fit>.w::before{content:"";position:absolute;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.22);top:-140px;left:-120px;pointer-events:none}
+.fit>.w>*{position:relative}
+.fit h2,.fit-why,.fit-wa span{color:#0A0A0B}
+.fit-why{opacity:1}
+.q-card,.r-card{background:#fff;border:0;box-shadow:0 30px 60px -30px rgba(40,20,120,.45);border-radius:28px}
+.q-prog i{background:rgba(10,10,11,.1)}.q-prog i.on{background:#0A0A0B}.q-prog i.done{background:var(--lav)}
+.q-n,.q-h{color:var(--mut)}
+.q-q{color:#0A0A0B}
+.q-art.photo{background:#F4F1FF}
+.q-ans button{background:#F4F1FF;border-color:transparent;color:#0A0A0B}
+.q-ans button span{color:#0A0A0B}
+@media(hover:hover){.q-ans button:hover,[data-a]:hover{background:var(--lav-s);border-color:#0A0A0B}}
+.q-ans button:active{background:var(--lav);border-color:#0A0A0B}
+.q-back{color:var(--mut)}
+.r-card>p{color:var(--mut)}
+.r-kit{background:#F7F5FF;border-color:transparent}
+.r-kit:not(.alt){border-color:#0A0A0B;box-shadow:inset 0 0 0 1px #0A0A0B}
+.r-k1{color:var(--mut)}
+.r-trust{color:var(--mut)}.r-trust .i{color:#0A0A0B}
+.r-wa{color:#0A0A0B;text-decoration:underline}
+.btn.wa{box-shadow:0 10px 24px -10px rgba(20,90,40,.5)}
+
+/* why: soft lavender band with curves, white cards */
+.whyh{background:radial-gradient(60% 50% at 85% 0%,var(--lav-s) 0 60%,transparent 61%),radial-gradient(55% 45% at 10% 100%,var(--lav-s) 0 60%,transparent 61%),#FAF9FF;padding-bottom:80px}
+.box{background:#fff;border:0;box-shadow:var(--sh);border-radius:24px}
+.box b{color:#0A0A0B}.box span{color:var(--mut)}
+.box .i,.feat .i{background:var(--lav-s);color:#0A0A0B;box-shadow:none}
+@media(hover:hover){.box:hover{box-shadow:0 24px 44px -20px rgba(60,40,140,.45)}}
+
+/* faq */
+.faqh{background:#fff}
+.qa{border-bottom-color:rgba(10,10,11,.1)}
+.qa button{color:#0A0A0B}
+.qa i{color:#0A0A0B}
+.qa-a p{color:var(--mut);opacity:1}
+.qa.open{background:var(--lav-s);box-shadow:none;border-radius:20px}
+.qa.open button,.qa.open i{color:#0A0A0B}
+.qa.open .qa-a p{color:#2A2838;opacity:1}
+
+/* closing photo card */
+.hcta{padding:0 0 80px;background:#fff}
+.hcta-card{position:relative;border-radius:36px;overflow:hidden;min-height:520px;display:flex;align-items:flex-end;justify-content:center;background:#222}
+.hcta-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hcta-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.72))}
+.hcta-txt{position:relative;z-index:1;padding:28px 22px 32px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:#fff}
+.hcta h2{color:#fff;font-size:clamp(28px,7.5vw,44px);line-height:1.1;text-wrap:balance}
+.hcta p{color:rgba(255,255,255,.88)}
+.hcta .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.hcta .b2{box-shadow:inset 0 0 0 2px #fff;color:#fff;border-color:#fff}
+
+/* footer: lavender band */
+.foot{background:var(--lav);color:#0A0A0B;border-top:0;border-radius:40px 40px 0 0}
+.foot .logo{color:#0A0A0B}
+.foot nav a,.foot .legal a,.foot .coinfo{color:#0A0A0B}
+.foot .legal a{opacity:.75}
+.social a{background:rgba(255,255,255,.5);color:#0A0A0B}
+.social a:hover{background:#fff}
+.foot .w>.coinfo{border-top-color:rgba(10,10,11,.15)}
+
+/* menu */
+.menu{--menu-bg:#fff;--menu-ink:#0A0A0B}
+.menu .logo{color:#0A0A0B}
+.menu nav a{border-bottom-color:rgba(10,10,11,.1);color:#0A0A0B}
+.menu nav a:active{background:var(--lav-s)}
+
+/* inner pages */
+.pg-back{color:var(--mut)}
+.pg-head p{color:var(--mut)}
+.pg-hero img{border-radius:32px;box-shadow:var(--sh)}
+.feat div{background:#fff;border:0;box-shadow:var(--sh);border-radius:24px}
+.feat b{color:#0A0A0B}.feat span{color:var(--mut)}
+.extras li,.kitlist li{border-bottom-color:rgba(10,10,11,.08);color:#0A0A0B}
+.extras .i,.kitlist .i{color:#0A0A0B}
+.revs figure{background:#fff;border:0;box-shadow:var(--sh);border-radius:28px}
+.revs .stars{color:#0A0A0B}
+.revs blockquote{color:#0A0A0B}
+.revs figcaption,.note{color:var(--mut)}
+.pg-cta{background:var(--lav);border-radius:40px;border-top:0;padding:48px 24px 44px;max-width:min(1200px,calc(100% - 24px))!important}
+.pg-cta h2{color:#0A0A0B}.pg-cta p{color:#2A2838}
+.pg-cta .b1{background:#0A0A0B;color:#fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.pg-why>.extras li{background:#fff;border:0;box-shadow:var(--sh)}
+
+/* buy page */
+.g{background:#F4F1FF}
+.gal-dots i{background:rgba(10,10,11,.15)}.gal-dots i.on{background:#0A0A0B}
+.b-name .logo{color:#0A0A0B}
+.b-sub,.opt-l{color:var(--mut)}.opt-l b{color:#0A0A0B}
+.sw button{border-color:rgba(10,10,11,.15);color:#0A0A0B}
+.plans{background:#fff;border-color:rgba(10,10,11,.1);box-shadow:var(--sh);border-radius:24px}
+.pl-row+.pl-row{border-top-color:rgba(10,10,11,.06)}
+.pl-head{border-bottom-color:rgba(10,10,11,.1)}
+.pl-f{color:#2A2838}
+.pl-n{color:var(--mut)}
+.pl-col b{color:#0A0A0B}
+.pl-col.sel,.pl-c.sel{background:#F4F1FF}
+.pl-col.sel{box-shadow:inset 0 4px 0 #0A0A0B}
+.pl-col.sel b,.pl-col.sel .pl-n{color:#0A0A0B}
+.pl-r{box-shadow:inset 0 0 0 1.5px rgba(10,10,11,.3)}
+.pl-col.sel .pl-r{box-shadow:inset 0 0 0 6px #0A0A0B}
+.tk{fill:var(--lav);stroke:#0A0A0B}
+.nx{color:rgba(10,10,11,.3)}
+@media(hover:hover){.pl-col:hover,.pl-c:hover{background:#F7F5FF}.pl-col.sel:hover{background:var(--lav-s)}}
+.fitlink{color:var(--mut)}.fitlink a{color:#0A0A0B}
+.qty{border-color:rgba(10,10,11,.15);background:#fff}
+.qty button{color:#0A0A0B}
+.qty button:active{background:var(--lav-s)}
+.sticky{background:rgba(255,255,255,.95);border-top-color:rgba(10,10,11,.1);box-shadow:0 -8px 24px rgba(40,20,120,.12)}
+.sticky b{color:#0A0A0B}.sticky small{color:var(--mut)}
+.co{background:#fff;border:0;box-shadow:var(--sh);border-radius:28px}
+.co>p,.small,.sum small,.fld label{color:var(--mut)}
+input{background:#F7F5FF;border-color:rgba(10,10,11,.12);color:#0A0A0B}
+.pms button{border-color:rgba(10,10,11,.15)}
+.pms button.sel{border-color:#0A0A0B;box-shadow:inset 0 0 0 1px #0A0A0B}
+.oid{color:#0A0A0B}
+.ord p{color:var(--mut)}
+
+@media(min-width:960px){
+ .fit{padding:30px 0 110px}
+ .fit>.w{padding:70px 64px}
+ .fit-wa{align-items:flex-start}
+ .reasons li+li{border-right-color:rgba(10,10,11,.08)!important}
+ .hcta{padding-bottom:110px}
+ .hcta-card{min-height:560px;justify-content:flex-start;align-items:center}
+ .hcta-card::after{background:linear-gradient(270deg,rgba(0,0,0,.7),rgba(0,0,0,.1) 65%)}
+ .hcta-txt{width:50%;padding:60px;align-items:center}
+ .hcta-img{object-position:50% 30%}
+ .foot{border-radius:48px 48px 0 0}
+ .pg-cta{padding:64px 40px}
+ .hero-shade{background:linear-gradient(270deg,#F6F4FC 50%,rgba(246,244,252,0) 62%)}
+}
+/* light: fit check as a 2x2 checklist (Tal 16 Dec) */
+.fg-card{background:#fff;border-radius:28px;padding:16px;box-shadow:0 30px 60px -30px rgba(40,20,120,.45)}
+.fg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg li{display:flex;flex-direction:column;gap:8px;text-align:center}
+.fg-img{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#000}
+.fg-img img{width:100%;height:100%;object-fit:cover}
+.fg-n{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:#C1B6FA;color:#0A0A0B;font:800 17px/32px var(--hf);text-align:center}
+.fg li p{font:500 14.5px/1.35 var(--bf);color:#0A0A0B;padding:0 2px 4px;text-wrap:balance}
+.fg-ok{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 14px;font:700 18px/1.3 var(--hf)}
+.fg-ok .r-mark{width:34px;height:34px;font-size:18px;margin:0;flex:none}
+@media(min-width:960px){.fg-card{padding:22px}.fg{gap:18px}.fg li p{font-size:16px}}
+.fg-or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--mut);font-size:14px}
+.fg-or::before,.fg-or::after{content:"";flex:1;height:1px;background:rgba(10,10,11,.12)}
+.fg-send{background:#F4F1FF;border-radius:22px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.fg-cam{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#0A0A0B}
+.fg-cam svg{width:28px;height:28px}
+.fg-send b{font:700 19px/1.3 var(--hf)}
+.fg-send p{color:#2A2838;font-size:15.5px;margin-bottom:6px;text-wrap:balance}
+body:has(.fg-card) .fit-wa{display:none}
+@media(min-width:960px){
+ body:has(.fg-card) .fit .w{display:block}
+ body:has(.fg-card) .fit-intro{text-align:center;padding-top:0;margin-bottom:32px}
+ body:has(.fg-card) .fit h2,body:has(.fg-card) .fit-why{text-align:center;max-width:none}
+ .fg-card{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:36px;padding:28px;align-items:start}
+ .fg{grid-column:1;grid-row:1/5}
+ .fg-ok,.fg-card>.btn,.fg-or,.fg-send{grid-column:2}
+ .fg-ok{margin-top:6px}
+ .fg-send{padding:30px 24px}
+}
+/* light: tighter section spacing (Tal 16 Dec) */
+.v-light .reasons{padding:36px 0 8px}
+.v-light .fit{padding:12px 0 36px}
+.v-light .whyh{padding:40px 0 40px}
+.v-light .whyh h2,.v-light .faqh h2{margin-bottom:16px}
+.v-light .faqh{padding:36px 0 36px}
+.v-light .hcta{padding:0 0 44px}
+.v-light .pg-cta{margin-top:36px;margin-bottom:44px}
+@media(min-width:960px){
+ .v-light .reasons{padding:48px 0 16px}
+ .v-light .fit{padding:16px 0 56px}
+ .v-light .whyh{padding:56px 0 56px}
+ .v-light .whyh h2,.v-light .faqh h2{margin-bottom:22px}
+ .v-light .faqh{padding:48px 0 56px}
+ .v-light .hcta{padding-bottom:64px}
+ .v-light .buy-more{padding-top:48px}
+ .v-light .pg-cta{margin-top:48px;margin-bottom:56px}
+}
+
+/* decorative shapes = the O of the LOX logo (Tal 16 Dec) */
+.v-light .fit>.w::before{width:440px;height:274px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22410 428 223 139%22%3E%3Cpath fill=%22rgba%28255,255,255,.28%29%22 d=%22M 605.046875 497.289062 C 605.046875 520.617188 586.472656 539.53125 563.558594 539.53125 L 479.140625 539.53125 C 456.226562 539.53125 437.648438 520.617188 437.648438 497.289062 C 437.648438 473.960938 456.226562 455.046875 479.140625 455.046875 L 563.558594 455.046875 C 586.472656 455.046875 605.046875 473.960938 605.046875 497.289062 M 563.15625 430.050781 L 479.542969 430.050781 C 442.40625 430.050781 412.304688 460.15625 412.304688 497.289062 C 412.304688 534.421875 442.40625 564.527344 479.542969 564.527344 L 563.15625 564.527344 C 600.289062 564.527344 630.390625 534.421875 630.390625 497.289062 C 630.390625 460.15625 600.289062 430.050781 563.15625 430.050781%22/%3E%3C/svg%3E") center/contain no-repeat;top:-90px;left:-130px}
+.v-light .whyh{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22410 428 223 139%22%3E%3Cpath fill=%22%23EDE8FF%22 d=%22M 605.046875 497.289062 C 605.046875 520.617188 586.472656 539.53125 563.558594 539.53125 L 479.140625 539.53125 C 456.226562 539.53125 437.648438 520.617188 437.648438 497.289062 C 437.648438 473.960938 456.226562 455.046875 479.140625 455.046875 L 563.558594 455.046875 C 586.472656 455.046875 605.046875 473.960938 605.046875 497.289062 M 563.15625 430.050781 L 479.542969 430.050781 C 442.40625 430.050781 412.304688 460.15625 412.304688 497.289062 C 412.304688 534.421875 442.40625 564.527344 479.542969 564.527344 L 563.15625 564.527344 C 600.289062 564.527344 630.390625 534.421875 630.390625 497.289062 C 630.390625 460.15625 600.289062 430.050781 563.15625 430.050781%22/%3E%3C/svg%3E") -140px -60px/520px auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22410 428 223 139%22%3E%3Cpath fill=%22%23EDE8FF%22 d=%22M 605.046875 497.289062 C 605.046875 520.617188 586.472656 539.53125 563.558594 539.53125 L 479.140625 539.53125 C 456.226562 539.53125 437.648438 520.617188 437.648438 497.289062 C 437.648438 473.960938 456.226562 455.046875 479.140625 455.046875 L 563.558594 455.046875 C 586.472656 455.046875 605.046875 473.960938 605.046875 497.289062 M 563.15625 430.050781 L 479.542969 430.050781 C 442.40625 430.050781 412.304688 460.15625 412.304688 497.289062 C 412.304688 534.421875 442.40625 564.527344 479.542969 564.527344 L 563.15625 564.527344 C 600.289062 564.527344 630.390625 534.421875 630.390625 497.289062 C 630.390625 460.15625 600.289062 430.050781 563.15625 430.050781%22/%3E%3C/svg%3E") calc(100% + 160px) calc(100% + 80px)/600px auto no-repeat,#FAF9FF}
+@media(max-width:959px){.v-light .fit>.w::before{width:300px;height:187px;top:-70px;left:-110px}.v-light .whyh{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22410 428 223 139%22%3E%3Cpath fill=%22%23EDE8FF%22 d=%22M 605.046875 497.289062 C 605.046875 520.617188 586.472656 539.53125 563.558594 539.53125 L 479.140625 539.53125 C 456.226562 539.53125 437.648438 520.617188 437.648438 497.289062 C 437.648438 473.960938 456.226562 455.046875 479.140625 455.046875 L 563.558594 455.046875 C 586.472656 455.046875 605.046875 473.960938 605.046875 497.289062 M 563.15625 430.050781 L 479.542969 430.050781 C 442.40625 430.050781 412.304688 460.15625 412.304688 497.289062 C 412.304688 534.421875 442.40625 564.527344 479.542969 564.527344 L 563.15625 564.527344 C 600.289062 564.527344 630.390625 534.421875 630.390625 497.289062 C 630.390625 460.15625 600.289062 430.050781 563.15625 430.050781%22/%3E%3C/svg%3E") -120px -40px/320px auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22410 428 223 139%22%3E%3Cpath fill=%22%23EDE8FF%22 d=%22M 605.046875 497.289062 C 605.046875 520.617188 586.472656 539.53125 563.558594 539.53125 L 479.140625 539.53125 C 456.226562 539.53125 437.648438 520.617188 437.648438 497.289062 C 437.648438 473.960938 456.226562 455.046875 479.140625 455.046875 L 563.558594 455.046875 C 586.472656 455.046875 605.046875 473.960938 605.046875 497.289062 M 563.15625 430.050781 L 479.542969 430.050781 C 442.40625 430.050781 412.304688 460.15625 412.304688 497.289062 C 412.304688 534.421875 442.40625 564.527344 479.542969 564.527344 L 563.15625 564.527344 C 600.289062 564.527344 630.390625 534.421875 630.390625 497.289062 C 630.390625 460.15625 600.289062 430.050781 563.15625 430.050781%22/%3E%3C/svg%3E") calc(100% + 120px) calc(100% + 60px)/340px auto no-repeat,#FAF9FF}}
+/* light: smaller top banner text + icon (Tal 16 Dec) */
+.v-light .ann{height:38px;font-size:15px}
+.v-light .ann-s{gap:6px}
+.v-light .ann-s .i{width:16px;height:16px}
+@media(min-width:960px){.v-light .ann{height:36px;font-size:14px}.v-light .ann-s .i{width:15px;height:15px}}
+/* light: smaller hero buy button (Tal 16 Dec) */
+.v-light .shop{min-width:150px;min-height:46px;padding:0 26px;font-size:16px;margin-top:8px}
+@media(min-width:960px){.v-light .shop{min-width:170px;min-height:48px;font-size:16.5px}}
+/* light hero: title higher (above the door handle), no subtitle (Tal 16 Dec) */
+.v-light .hero .hsub{display:none}
+@media(max-width:959px){
+ .v-light .hv{top:56px;height:calc(100% - 56px)}
+ .v-light .hero-shade{background:linear-gradient(180deg,#F6F4FC 0,#F6F4FC 56px,rgba(246,244,252,.85) 120px,rgba(246,244,252,0) 210px,rgba(246,244,252,0) 70%,rgba(246,244,252,.9) 92%,#F6F4FC 100%)}
+ .v-light .hero-txt{inset:0;padding-top:128px;justify-content:space-between}
+}
+/* light: hero "לרכישה" = full-width sharp bar stuck to the bottom of the screen (Tal 16 Dec) */
+.v-light .shop{position:fixed;inset:auto 0 0 0;z-index:26;width:100%;min-width:0;margin:0;border-radius:0;min-height:58px;padding:0 20px env(safe-area-inset-bottom);font-size:17px;box-shadow:0 -6px 20px -8px rgba(40,20,120,.35)}
+@media(hover:hover){.v-light .shop:hover{transform:none}}
+.v-light .shop:active{transform:none;filter:brightness(.96)}
+.v-light .foot{padding-bottom:96px}
+body.v-light.noscroll .shop{display:none}
+@media(min-width:960px){.v-light .shop{min-height:60px;font-size:18px}}
+.v-light .hbuy{display:none!important}
+/* light: section two title (Tal 16 Dec) */
+.rs-h{font:800 clamp(30px,8.5vw,40px)/1.1 var(--hf);letter-spacing:-.02em;text-align:center;margin:0 0 6px}
+@media(min-width:960px){.rs-h{font-size:48px;margin-bottom:28px}}
+/* light: section two steps show numbers 1-2-3 instead of icons (Tal 16 Dec) */
+.v-light .reasons ul{counter-reset:step}
+.v-light .reasons li>.i{display:none}
+.v-light .reasons li::before{counter-increment:step;content:counter(step);width:72px;height:72px;border-radius:50%;background:#C1B6FA;color:#0A0A0B;display:grid;place-items:center;font:800 36px/1 var(--hf);margin-bottom:8px}
+/* light: photo under each step (Tal 16 Dec) */
+.v-light .reasons li{padding-bottom:28px}
+.h-img{width:100%;max-width:420px;aspect-ratio:4/3;object-fit:cover;border-radius:22px;margin-top:14px;box-shadow:var(--sh)}
+@media(min-width:960px){.v-light .reasons li{padding:0 24px!important}.h-img{max-width:none}}
+/* sticky bar: hero-coloured full-width bar with lavender pill button inside (Tal 20:02) */
+.v-light .shop{background:#F6F4FC;color:#0A0A0B;isolation:isolate;box-shadow:0 -1px 0 rgba(40,20,120,.08),0 -6px 18px -10px rgba(40,20,120,.25)}
+.v-light .shop::before{content:'';position:absolute;z-index:-1;top:8px;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 32px));background:var(--lav);border-radius:999px;box-shadow:0 6px 16px -8px rgba(90,70,190,.55)}
+.v-light .shop:active{filter:none}.v-light .shop:active::before{filter:brightness(.95)}
+/* Light: fit check is the step after לרכישה, at the top of the checkout (Tal 20:15) */
+.v-light .co-fit{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid rgba(10,10,11,.1)}
+.v-light .co-fit>h2{margin-bottom:6px}
+.v-light .co-fit>p{margin-bottom:16px}
+.v-light .co .fg-card{display:block;padding:0;box-shadow:none;border-radius:0;background:none}
+.v-light .co .fg-ok{margin:18px 0 0}
+/* Light: "בחרו צבע." section under למה LOX (Tal 20:19) */
+.v-light .csec{padding:8px 0 40px;text-align:center}
+.v-light .csec h2{margin-bottom:16px}
+.v-light .csec .sw{margin-bottom:18px}
+.v-light .c-img{max-width:440px;margin:0 auto;border-radius:28px;overflow:hidden;background:#F6F4FC;aspect-ratio:1}
+.v-light .c-img img{width:100%;height:100%;object-fit:cover;display:block}
+@media(min-width:960px){.v-light .csec{padding:16px 0 56px}.v-light .c-img{max-width:520px}}
+/* Light buy page: full FAQ instead of feature squares + short FAQ (Tal 20:26) */
+.v-light .buy>.faqh{grid-column:1/-1;padding:48px 0 24px}
+@media(min-width:960px){.v-light .buy>.faqh{padding-top:80px}.v-light .buy>.faqh .faq{max-width:860px;margin:0 auto}}
+/* Light buy page: no sticky bottom bar (Tal 20:28) */
+.v-light .buy .sticky{display:none!important}
+.v-light .buy>.pg-back{display:none!important}
+/* Light checkout fit step wording + WhatsApp button (Tal 20:35) */
+.v-light .co-fit .cf-sub{margin-bottom:14px}
+.v-light .co-fit .cf-ask{font-weight:700;color:#0A0A0B;margin-bottom:14px}
+.v-light .co .co-wa{margin:18px 0}
+/* Light: fit check + order as their own pages (#check, #order) (Tal 20:41) */
+.ckw{max-width:760px;margin:0 auto;padding:16px 20px 110px}
+.ck-back{display:inline-flex;align-items:center;gap:6px;color:#0A0A0B;font:600 15px/1 var(--bf);padding:10px 4px;margin-bottom:8px}
+.ck-back svg{width:20px;height:20px}
+.ckw .co{margin:0}
+.v-light .co-fit h1{font:800 clamp(26px,6.4vw,40px)/1.15 var(--hf);text-align:center;margin:4px 0 10px;text-wrap:balance}
+.v-light .ck .co-fit{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.v-light .ck .co-fit p{text-align:center}
+.v-light .ck .fg-send{margin-top:22px}
+@media(min-width:960px){.pg-check,.pg-order{padding-top:120px}.ckw{padding-top:24px}}
+.ck-back{display:flex;width:max-content;margin-inline-start:0;margin-inline-end:auto;text-decoration:none}
+</style></head>
+<body class="js-anim v-light"><div id="app"></div>
+<script>window.LOX={"fitGrid": true, "howTitle": "איך זה עובד?", "howSteps": ["מזמינים מנעול + התקנה", "נכנסים לבית ללא מפתח", "מקבלים אחריות ותמיכה לשנה"], "howImgs": ["box", "pad", "real"], "shopBuy": true, "noFit": true, "colorPick": true, "noCta": true, "planLabel": "בחירת חבילה", "planNames": {"install": "כולל התקנה", "cyl": "כולל החלפת צילינדר"}, "buyFaq": true, "colorLabel": "בחרו צבע", "planRows": [["מנעול חכם LOX", 0], ["משלוח עד הבית", 6], ["12 חודשי אחריות", 10], ["התקנה על ידי מנעולן מקצועי", 7], ["רכישת צילינדר תואם", 8]]};</script><script src="lox.js"></script></body></html>
