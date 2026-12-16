@@ -205,9 +205,9 @@ function buyPage(){
   <div class="gal-dots" aria-hidden="true">${gal.map((g,i)=>`<i class="${i===S.gal?'on':''}"></i>`).join('')}</div>
   <div class="buy-in">
    
-   <div class="opt"><div class="opt-l">${CFG.colorLabel||'זמין בשני צבעים'} · <b>${S.color==='black'?'שחור':'כסוף'}</b></div>
+   <div class="opt">${CFG.optH2?`<h2 class="opt-h">${CFG.colorLabel}</h2>`:`<div class="opt-l">${CFG.colorLabel||'זמין בשני צבעים'} · <b>${S.color==='black'?'שחור':'כסוף'}</b></div>`}
     <div class="sw"><button data-color="black" aria-pressed="${S.color==='black'}" class="${S.color==='black'?'on':''}"><i class="k"></i>שחור</button><button data-color="silver" aria-pressed="${S.color==='silver'}" class="${S.color==='silver'?'on':''}"><i class="s"></i>כסוף</button></div></div>
-   <div class="opt"><div class="opt-l">${CFG.planLabel||'בחירת ערכה'}</div>${plans()}
+   <div class="opt">${CFG.optH2?`<h2 class="opt-h">${CFG.planLabel}</h2>`:`<div class="opt-l">${CFG.planLabel||'בחירת ערכה'}</div>`}${plans()}
     ${CFG.noFit?'':`<p class="fitlink">לא בטוחים מה מתאים לדלת שלכם? <a href="#" data-go="fit">לבדיקת התאמה ←</a></p>`}</div>
    <div class="qty" dir="rtl"><button data-q="1" aria-label="יותר">+</button><span aria-live="polite">${S.qty}</span><button data-q="-1" aria-label="פחות">−</button></div>
    <button class="btn b1 wide" data-co>לרכישה · ${ils(k[2]*S.qty)}</button>
