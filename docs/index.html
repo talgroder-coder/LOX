@@ -305,6 +305,8 @@ body.v-light.noscroll .shop{display:none}
 /* Light buy page: "בחרו צבע" right under the images (Tal 21:13) */
 .v-light .buy-in{padding-top:8px}
 .v-light .buy-in>.opt:first-child{margin-top:0}
+/* Light buy page desktop: FAQ goes below the product, not above it */
+@media(min-width:960px){.v-light .buy>.faqh{grid-column:1/-1;grid-row:5;padding-top:90px}}
 </style></head>
 <body class="js-anim v-light"><div id="app"></div>
 <script>window.LOX={"fitGrid": true, "howTitle": "איך זה עובד?", "howSteps": ["מזמינים מנעול + התקנה", "נכנסים לבית ללא מפתח", "מקבלים אחריות ותמיכה לשנה"], "howImgs": ["box", "pad", "real"], "shopBuy": true, "noFit": true, "colorPick": true, "noCta": true, "planLabel": "בחירת חבילה", "planNames": {"install": "כולל התקנה", "cyl": "כולל החלפת צילינדר"}, "buyFaq": true, "optH2": true, "colorLabel": "בחרו צבע", "planRows": [["מנעול חכם LOX", 0], ["משלוח עד הבית", 6], ["12 חודשי אחריות", 10], ["התקנה על ידי מנעולן מקצועי", 7], ["רכישת צילינדר תואם", 8]]};</script><script src="lox.js?v=9088a43d"></script></body></html>
