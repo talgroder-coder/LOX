@@ -304,3 +304,13 @@ body.v-light.noscroll .shop{display:none}
 .v-light .whyh{background:#fff}
 .v-light .reasons{padding-bottom:40px}
 @media(min-width:960px){.v-light .reasons{padding:72px 0 72px}}
+/* Light buy page: one package, what's included (Tal 17 Dec) */
+.v-light .incl{border:1px solid rgba(10,10,11,.1);border-radius:24px;overflow:hidden;background:#fff;text-align:right}
+.v-light .incl-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:#F6F4FC;font-weight:500}
+.v-light .incl-top b{font:800 26px/1 var(--hf);color:#0A0A0B}
+.v-light .incl ul{list-style:none;margin:0;padding:8px 20px 12px}
+.v-light .incl li{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:16px;color:#0A0A0B}
+.v-light .incl li+li{border-top:1px solid rgba(10,10,11,.06)}
+.v-light .incl .tk{width:22px;height:22px;flex:none;fill:#C1B6FA;stroke:#0A0A0B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v-light .incl .tk circle{stroke:none}
+.v-light .incl .tk path{fill:none}

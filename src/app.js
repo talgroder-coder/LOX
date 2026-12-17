@@ -55,7 +55,7 @@ const C = {
 };
 const KITS = {
  lock:['מנעול חכם + משלוח עד הבית','התקנה עצמית, ללא קידוח',890,'התקנה עצמית'],
- install:['מנעול + התקנה + משלוח עד הבית','התקנה על ידי מנעולן מקצועי',1290,'התקנה ע״י מנעולן מקצועי'],
+ install:['מנעול + התקנה + משלוח עד הבית','התקנה על ידי מנעולן מקצועי',1350,'התקנה ע״י מנעולן מקצועי'],
  cyl:['מנעול + צילינדר + התקנה + משלוח עד הבית','צילינדר תואם, החלפה והתקנה',1490,'התקנה ע״י מנעולן מקצועי'],
  smith:['מנעול חכם + התקנה ע״י מנעולן מקצועי + משלוח עד הבית','התקנה ע״י מנעולן מקצועי',1490,'התקנה ע״י מנעולן מקצועי']
 };
@@ -87,8 +87,8 @@ const ART = {
 const QALT=['ידית ומפתח בצילינדר בדלת כניסה','צילינדר עם פרפר','מדידת עובי הפרפר: 6.5 מ"מ','גוף הצילינדר בולט מהדלת 3 עד 15 מ"מ'];
 /* ---------- state ---------- */
 const S = {step:0,result:'',lead:{nm:'',ph:''},leadErr:false,leadSent:false,color:'black',kit:'install',qty:1,pm:'כרטיס אשראי',f:{nm:'',ph:'',em:'',ad:'',ct:'',nt:''},err:false,done:false,oid:'',faq:-1,menu:false,slide:0,gal:0,co:false};
-try{const k=sessionStorage.getItem('lox_kit');if(KITS[k]&&(!CFG.twoPlans||k==='lock'||k==='install'))S.kit=k}catch(e){}
-const pick = k => {S.kit=k;try{sessionStorage.setItem('lox_kit',k)}catch(e){}};
+try{const k=sessionStorage.getItem('lox_kit');if(!CFG.onePlan&&KITS[k]&&(!CFG.twoPlans||k==='lock'||k==='install'))S.kit=k}catch(e){}
+const pick = k => {if(CFG.onePlan)k='install';S.kit=k;try{sessionStorage.setItem('lox_kit',k)}catch(e){}};
 
 /* ---------- parts ---------- */
 const top = (solid) => `<header class="top ${solid?'solid':''}">
@@ -157,7 +157,7 @@ const whyHome = () => `<section class="whyh" id="whyh"><div class="w"><h2>למה
 const colorSec = () => `<section class="csec" id="color"><div class="w"><h2>בחרו צבע.</h2><div class="sw"><button data-color="black" aria-pressed="${S.color==='black'}" class="${S.color==='black'?'on':''}"><i class="k"></i>שחור</button><button data-color="silver" aria-pressed="${S.color==='silver'}" class="${S.color==='silver'?'on':''}"><i class="s"></i>כסוף</button></div><div class="c-img">${img(S.color==='black'?'black':'silver')}</div></div></section>`;
 const faqList = () => `<div class="faq">${C.faq.map((f,i)=>`<div class="qa ${S.faq===i?'open':''}"><button data-faq="${i}" aria-expanded="${S.faq===i}"><span>${f[0]}</span><i aria-hidden="true">+</i></button><div class="qa-a" ${S.faq===i?'':'hidden'}><p>${f[1]}</p></div></div>`).join('')}</div>`;
 const faqHome = () => `<section class="faqh" id="faqh"><div class="w"><h2>שאלות נפוצות</h2></div>${faqList()}</section>`;
-const homeCta = () => `<section class="hcta"><div class="w"><div class="hcta-card">${img('real','hcta-img')}<div class="hcta-txt"><h2>מוכנים להפוך את הדלת שלכם לחכמה?</h2><p>${C.price} · <span class="lat">${ils(1290)}</span></p><div class="row"><a class="btn b1" href="#" data-go="fit">בדיקת התאמה</a><a class="btn b2" href="#buy">לרכישה</a></div></div></div></div></section>`;
+const homeCta = () => `<section class="hcta"><div class="w"><div class="hcta-card">${img('real','hcta-img')}<div class="hcta-txt"><h2>מוכנים להפוך את הדלת שלכם לחכמה?</h2><p>${C.price} · <span class="lat">${ils(KITS.install[2])}</span></p><div class="row"><a class="btn b1" href="#" data-go="fit">בדיקת התאמה</a><a class="btn b2" href="#buy">לרכישה</a></div></div></div></div></section>`;
 const footer = () => `<footer class="foot"><div class="w"><span class="logo">${LOGO}</span>
  <nav>${[['why','למה LOX?'],['kit','מה בערכה?'],['reviews','הלקוחות'],['faq','שאלות נפוצות']].map(m=>`<a href="#${m[0]}">${m[1]}</a>`).join('')}</nav>
  <nav class="legal"><a href="#">תקנון</a><a href="#">אחריות</a><a href="#">מדיניות פרטיות</a><a href="#">הצהרת נגישות</a></nav>
@@ -167,7 +167,7 @@ const footer = () => `<footer class="foot"><div class="w"><span class="logo">${L
 
 /* ---------- pages ---------- */
 const pageHead = (h, p='') => `<div class="pg-head"><a href="#" class="pg-back" data-home>${svg('back')}<span class="logo">${LOGO}</span></a><h1>${h}</h1>${p?`<p>${p}</p>`:''}</div>`;
-const cta = () => CFG.noCta?'':`<div class="pg-cta"><h2>מוכנים להפוך את הדלת שלכם לחכמה?</h2><p>${C.price} · <span class="lat">${ils(1290)}</span></p><div class="row"><a class="btn b1" href="#" data-go="fit">בדיקת התאמה</a><a class="btn b2" href="#buy">לרכישה</a></div></div>`;
+const cta = () => CFG.noCta?'':`<div class="pg-cta"><h2>מוכנים להפוך את הדלת שלכם לחכמה?</h2><p>${C.price} · <span class="lat">${ils(KITS.install[2])}</span></p><div class="row"><a class="btn b1" href="#" data-go="fit">בדיקת התאמה</a><a class="btn b2" href="#buy">לרכישה</a></div></div>`;
 const PAGES = {
  why:()=>`${pageHead('למה LOX?')}<div class="pg-hero">${img('door')}</div>
   <div class="feat">${C.feats.map(f=>`<div>${svg(f[0])}<b>${f[1]}</b><span>${f[2]}</span></div>`).join('')}</div>
@@ -195,6 +195,10 @@ function plans(){
   ${(CFG.planRows?CFG.planRows.map(x=>[x[0],x[1]]):rows.map((r,i)=>show[i]?[r,i]:null).filter(Boolean)).map(([r,i])=>`<div class="pl-row"><span class="pl-f">${r}</span>${ids.map(id=>`<span class="pl-c ${id===S.kit?'sel':''}" data-pick="${id}">${has[id][i]?tick:no}</span>`).join('')}</div>`).join('')}
  </div>`;
 }
+function incl(){
+ const tick=`<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.2 3.2L17 8.8"/></svg>`;
+ return `<div class="incl"><div class="incl-top"><span>${PLAN_NAME.install}</span><b class="lat">${ils(KITS.install[2])}</b></div><ul>${CFG.inclRows.map(r=>`<li>${tick}${r}</li>`).join('')}</ul></div>`;
+}
 function buyPage(){
  if (S.done) return `<div class="ord"><div class="r-mark">✓</div><h1>${S.paid?'התשלום התקבל!':'ההזמנה התקבלה!'}</h1><div class="oid lat">${esc(S.oid)}</div><p>${S.paid?'החשבונית בדרך למייל שלכם. ניצור איתכם קשר לתיאום המשלוח, ובקרוב הדלת שלכם נפתחת בטביעת אצבע.':'שמרנו את הפרטים. ניצור איתכם קשר לתיאום התשלום והמשלוח, ובקרוב הדלת שלכם נפתחת בטביעת אצבע.'}</p><a class="btn b1" href="${WA('היי! ביצעתי הזמנה באתר LOX, מספר הזמנה '+S.oid+', '+S.qty+'× '+KITS[S.kit][0]+', סה"כ '+ils(TOT().tot)+(S.cp&&S.cp.ok?' (קוד '+S.cp.code+')':'')+'. '+S.f.nm+', '+S.f.ct)}" target="_blank" rel="noopener">עדכנו אותי בוואטסאפ</a><a class="q-back" href="#" data-home>→ חזרה לאתר</a></div>`;
  const k = KITS[S.kit], gal = S.color==='black'?['black','door','pad','box']:['silver','real','lake','box'];
@@ -208,7 +212,7 @@ function buyPage(){
    
    <div class="opt">${CFG.optH2?`<h2 class="opt-h">${CFG.colorLabel}</h2>`:`<div class="opt-l">${CFG.colorLabel||'זמין בשני צבעים'} · <b>${S.color==='black'?'שחור':'כסוף'}</b></div>`}
     <div class="sw"><button data-color="black" aria-pressed="${S.color==='black'}" class="${S.color==='black'?'on':''}"><i class="k"></i>שחור</button><button data-color="silver" aria-pressed="${S.color==='silver'}" class="${S.color==='silver'?'on':''}"><i class="s"></i>כסוף</button></div></div>
-   <div class="opt">${CFG.optH2?`<h2 class="opt-h">${CFG.planLabel}</h2>`:`<div class="opt-l">${CFG.planLabel||'בחירת ערכה'}</div>`}${plans()}
+   <div class="opt">${CFG.onePlan?`<h2 class="opt-h">${CFG.inclTitle}</h2>${incl()}`:`${CFG.optH2?`<h2 class="opt-h">${CFG.planLabel}</h2>`:`<div class="opt-l">${CFG.planLabel||'בחירת ערכה'}</div>`}${plans()}`}
     ${CFG.noFit?'':`<p class="fitlink">לא בטוחים מה מתאים לדלת שלכם? <a href="#" data-go="fit">לבדיקת התאמה ←</a></p>`}</div>
    <div class="qty" dir="rtl"><button data-q="1" aria-label="יותר">+</button><span aria-live="polite">${S.qty}</span><button data-q="-1" aria-label="פחות">−</button></div>
    <button class="btn b1 wide" data-co>לרכישה · ${ils(k[2]*S.qty)}</button>${S.co?'':PAYS}
