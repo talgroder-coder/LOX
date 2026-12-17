@@ -177,8 +177,8 @@ const PAGES = {
   <div class="revs">${C.reviews.map(r=>`<figure><div class="stars" aria-label="5 כוכבים">★★★★★</div><blockquote>${r[0]}</blockquote><figcaption>${r[1]}</figcaption></figure>`).join('')}</div><p class="note">* התגובות להמחשה</p>${cta()}`,
  faq:()=>`${pageHead('שאלות נפוצות')}<div class="faq">${C.faq.map((f,i)=>`<div class="qa ${S.faq===i?'open':''}"><button data-faq="${i}" aria-expanded="${S.faq===i}"><span>${f[0]}</span><i aria-hidden="true">+</i></button><div class="qa-a" ${S.faq===i?'':'hidden'}><p>${f[1]}</p></div></div>`).join('')}</div>${cta()}`,
  buy:()=>buyPage(),
- check:()=>CFG.noCheck?PAGES.order():`<div class="ckw"><a href="#buy" class="ck-back">${svg('back')}<span>חזרה</span></a><div class="co ck"><div class="co-fit" id="cofit"><h1>רגע לפני הרכישה, האם LOX מתאים לך?</h1><p class="cf-sub">אנחנו רוצים לוודא שהמנעול אכן מתאים לדלת שלכם</p><p class="cf-ask">אנא בדקו את ארבעת הדברים הבאים</p>${fitGrid(true)}</div></div></div><a class="btn shop cobar" href="#order">בדקתי, ממשיכים להזמנה</a>`,
- order:()=>S.done?buyPage():`<div class="ckw"><a href="#${CFG.noCheck?'buy':'check'}" class="ck-back">${svg('back')}<span>חזרה</span></a>${checkout()}</div>`
+ check:()=>CFG.noCheck?buyPage():`<div class="ckw"><a href="#buy" class="ck-back">${svg('back')}<span>חזרה</span></a><div class="co ck"><div class="co-fit" id="cofit"><h1>רגע לפני הרכישה, האם LOX מתאים לך?</h1><p class="cf-sub">אנחנו רוצים לוודא שהמנעול אכן מתאים לדלת שלכם</p><p class="cf-ask">אנא בדקו את ארבעת הדברים הבאים</p>${fitGrid(true)}</div></div></div><a class="btn shop cobar" href="#order">בדקתי, ממשיכים להזמנה</a>`,
+ order:()=>(S.done||CFG.noCheck)?buyPage():`<div class="ckw"><a href="#${CFG.noCheck?'buy':'check'}" class="ck-back">${svg('back')}<span>חזרה</span></a>${checkout()}</div>`
 };
 
 
@@ -285,7 +285,7 @@ root.addEventListener('click',e=>{
  if(d.pick){pick(d.pick);paint();return}
  if(d.q){S.qty=Math.min(5,Math.max(1,S.qty+(+d.q)));paint();return}
  if('fin' in d){e.preventDefault();go('cofin');return}
- if('co' in d&&CFG.noFit){location.hash=CFG.noCheck?'order':'check';return}
+ if('co' in d&&CFG.noFit&&!CFG.noCheck){location.hash='check';return}
  if('co' in d){S.co=true;paint();go('co');return}
  if(d.pm){S.pm=d.pm;paint();return}
  if('submit' in d){const f=S.f;if(!f.nm.trim()||!f.ph.trim()||!f.ad.trim()||!f.ct.trim()){S.err=true;paint();go('co');return}
