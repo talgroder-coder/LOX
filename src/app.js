@@ -190,7 +190,7 @@ function plans(){
  const rows=C.kit.concat(['משלוח עד הבית','התקנה ע״י מנעולן מקצועי','צילינדר תואם, החלפה והתקנה','שירות מנעולן לטיפול במנעול','12 חודשי אחריות']);
  const show=rows.map((r,i)=>i!==8&&i!==9?true:ids.some(id=>has[id][i]));
  const tick=`<svg class="tk" viewBox="0 0 24 24" aria-label="כלול"><circle cx="12" cy="12" r="11"/><path d="m7 12.4 3.2 3.2L17 8.8"/></svg>`, no=`<span class="nx" aria-label="לא כלול">–</span>`;
- return `<div class="plans" role="radiogroup" aria-label="${CFG.planLabel||'בחירת ערכה'}">
+ return `<div class="plans" style="--plc:${ids.length}" role="radiogroup" aria-label="${CFG.planLabel||'בחירת ערכה'}">
   <div class="pl-row pl-head"><span class="pl-f"></span>${ids.map(id=>`<button class="pl-col ${id===S.kit?'sel':''}" data-pick="${id}" role="radio" aria-checked="${id===S.kit}">${id==='install'?'<span class="best">הנמכר ביותר</span>':''}<span class="pl-n">${PLAN_NAME[id]}</span><b class="lat">${ils(KITS[id][2])}</b><span class="pl-r" aria-hidden="true"></span></button>`).join('')}</div>
   ${(CFG.planRows?CFG.planRows.map(x=>[x[0],x[1]]):rows.map((r,i)=>show[i]?[r,i]:null).filter(Boolean)).map(([r,i])=>`<div class="pl-row"><span class="pl-f">${r}</span>${ids.map(id=>`<span class="pl-c ${id===S.kit?'sel':''}" data-pick="${id}">${has[id][i]?tick:no}</span>`).join('')}</div>`).join('')}
  </div>`;

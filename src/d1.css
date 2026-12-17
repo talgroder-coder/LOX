@@ -181,7 +181,7 @@ h1,h2,h3,.hsub,.fit-why,.q-h,.box span,.reasons li span,.r-card p{text-wrap:bala
 .pg-head p{text-wrap:balance;max-width:30ch;margin-inline:auto}
 /* ===== buy page rebuild 16 Dec (Tal): images, colour, plan table, quantity ===== */
 .plans{border:1px solid rgba(255,255,255,.12);border-radius:20px;overflow:hidden;background:#0d0d10;margin-top:18px;text-align:center}
-.pl-row{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr));align-items:stretch}
+.pl-row{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(var(--plc,3),minmax(0,1fr));align-items:stretch}
 .pl-row+.pl-row{border-top:1px solid rgba(255,255,255,.07)}
 .pl-f{display:flex;align-items:center;justify-content:flex-start;text-align:right;padding:12px 12px;font-size:14px;line-height:1.35;color:#D9DADF}
 .pl-c{display:grid;place-items:center;padding:10px 4px;cursor:pointer;transition:background .2s}
@@ -208,5 +208,5 @@ h1,h2,h3,.hsub,.fit-why,.q-h,.box span,.reasons li span,.r-card p{text-wrap:bala
 .b-head{padding:4px 20px 14px}
 .b-head .b-name{margin-top:0}
 .buy-in>.opt:first-child{margin-top:8px}
-.pl-row{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}
+.pl-row{grid-template-columns:minmax(0,1.5fr) repeat(var(--plc,3),minmax(0,1fr))}
 @media(max-width:420px){.pl-f{font-size:13.5px;padding:11px 10px}.pl-n{font-size:12px}.pl-col b{font-size:16.5px}}
