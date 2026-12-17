@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>LOX</title></head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:40px 16px">רק רגע…<script>
+var q=new URLSearchParams(location.search),s=q.get('s')==='ok'?'ok':'fail',o=(q.get('o')||'').replace(/[^A-Z0-9-]/g,''),m={lox:'pay',s:s,o:o};
+var t=window.parent!==window?window.parent:window.opener;
+if(t){try{t.postMessage(m,location.origin)}catch(e){}if(window.opener)setTimeout(function(){window.close()},300)}
+if(!t||window.opener)setTimeout(function(){location.replace('/?pay='+s+'&o='+encodeURIComponent(o)+'#buy')},window.opener?800:0);
+</script></body></html>

@@ -197,7 +197,7 @@ function plans(){
  </div>`;
 }
 function buyPage(){
- if (S.done) return `<div class="ord"><div class="r-mark">✓</div><h1>ההזמנה התקבלה!</h1><div class="oid lat">${esc(S.oid)}</div><p>שמרנו את הפרטים. ניצור איתכם קשר לתיאום התשלום והמשלוח, ובקרוב הדלת שלכם נפתחת בטביעת אצבע.</p><a class="btn b1" href="${WA('היי! ביצעתי הזמנה באתר LOX, מספר הזמנה '+S.oid+', '+S.qty+'× '+KITS[S.kit][0]+', סה"כ '+ils(TOT().tot)+(S.cp&&S.cp.ok?' (קוד '+S.cp.code+')':'')+'. '+S.f.nm+', '+S.f.ct)}" target="_blank" rel="noopener">עדכנו אותי בוואטסאפ</a><a class="q-back" href="#" data-home>→ חזרה לאתר</a></div>`;
+ if (S.done) return `<div class="ord"><div class="r-mark">✓</div><h1>${S.paid?'התשלום התקבל!':'ההזמנה התקבלה!'}</h1><div class="oid lat">${esc(S.oid)}</div><p>${S.paid?'החשבונית בדרך למייל שלכם. ניצור איתכם קשר לתיאום המשלוח, ובקרוב הדלת שלכם נפתחת בטביעת אצבע.':'שמרנו את הפרטים. ניצור איתכם קשר לתיאום התשלום והמשלוח, ובקרוב הדלת שלכם נפתחת בטביעת אצבע.'}</p><a class="btn b1" href="${WA('היי! ביצעתי הזמנה באתר LOX, מספר הזמנה '+S.oid+', '+S.qty+'× '+KITS[S.kit][0]+', סה"כ '+ils(TOT().tot)+(S.cp&&S.cp.ok?' (קוד '+S.cp.code+')':'')+'. '+S.f.nm+', '+S.f.ct)}" target="_blank" rel="noopener">עדכנו אותי בוואטסאפ</a><a class="q-back" href="#" data-home>→ חזרה לאתר</a></div>`;
  const k = KITS[S.kit], gal = S.color==='black'?['black','door','pad','box']:['silver','real','lake','box'];
  const kits = ['install','lock','cyl'].concat(S.kit==='smith'?['smith']:[]);
  return `<div class="buy">
@@ -229,14 +229,29 @@ const PAYS=`<div class="pays" aria-label="אמצעי תשלום: כרטיס אש
 const TOT=()=>{const sub=KITS[S.kit][2]*S.qty,c=S.cp;const d=c&&c.ok?(c.type==='%'?Math.round(sub*Math.min(c.value,100)/100):Math.min(c.value,sub)):0;return{sub,d,tot:sub-d}};
 function checkCoupon(){const code=(S.cpIn||'').trim();if(!code){S.cp=null;paint();return}if(!CFG.leadsUrl)return;S.cpBusy=true;paint();fetch(CFG.leadsUrl+'?'+new URLSearchParams({coupon:code,name:S.f.nm,phone:S.f.ph,email:S.f.em,city:S.f.ct,package:KITS[S.kit][0],subtotal:KITS[S.kit][2]*S.qty,page:location.href})).then(r=>r.json()).then(j=>{S.cp=j.ok?j:{ok:false,msg:j.msg||'הקוד לא תקף'}}).catch(()=>{S.cp={ok:false,msg:'לא הצלחנו לבדוק את הקוד, נסו שוב'}}).finally(()=>{S.cpBusy=false;paint();const el=document.getElementById('cocp');if(el)el.focus()})}
 function sendLead(){if(!CFG.leadsUrl)return;const f=S.f,k=KITS[S.kit];const d=new URLSearchParams({order:S.oid,name:f.nm,phone:f.ph,email:f.em,street:f.ad,city:f.ct,notes:f.nt,package:k[0],color:S.color==='black'?'שחור':'כסוף',qty:S.qty,subtotal:k[2]*S.qty,total:TOT().tot,coupon:S.cp&&S.cp.ok?S.cp.code:'',page:location.href});try{fetch(CFG.leadsUrl,{method:'POST',mode:'no-cors',body:d})}catch(e){}}
+/* real payment (Morning): CFG.payUrl = the "LOX - תשלומים" Apps Script web app (tools/payments-apps-script.gs).
+   The script prices the order itself and returns Morning's payment page, shown here in a window over the site. */
+function startPay(){const f=S.f;S.payBusy=true;paint();
+ fetch(CFG.payUrl,{method:'POST',body:new URLSearchParams({action:'create',order:S.oid,plan:S.kit,color:S.color,qty:S.qty,coupon:S.cp&&S.cp.ok?S.cp.code:'',name:f.nm,phone:f.ph,email:f.em,street:f.ad,city:f.ct})})
+ .then(r=>r.json()).then(j=>{if(!j.ok||!j.url)throw 0;payWin(j.url)})
+ .catch(()=>{S.payErr='לא הצלחנו לפתוח את עמוד התשלום. נסו שוב בעוד רגע, או דברו איתנו בוואטסאפ.'})
+ .finally(()=>{S.payBusy=false;paint();if(S.payErr)go('cofin')})}
+function payWin(url){payClose();const w=document.createElement('div');w.className='paywin';w.id='paywin';
+ w.innerHTML=`<div class="paybox" role="dialog" aria-modal="true" aria-label="תשלום"><div class="payhd"><span>תשלום מאובטח · <b class="lat">${ils(TOT().tot)}</b></span><button class="payx" aria-label="סגירה">✕</button></div><iframe src="${esc(url)}" title="עמוד תשלום" allow="payment *"></iframe><a class="payout" href="${esc(url)}" target="_blank" rel="noopener">לא נפתח? לתשלום בעמוד מלא ←</a></div>`;
+ w.querySelector('.payx').onclick=payClose;document.body.appendChild(w);document.body.classList.add('noscroll')}
+function payClose(){const w=document.getElementById('paywin');if(w)w.remove();document.body.classList.remove('noscroll')}
+function payDone(s,o){payClose();if(s==='ok'){if(o)S.oid=o;S.paid=true;S.done=true;S.co=false;if(route()!=='buy')location.hash='buy';paint();toTop()}else{S.payErr='התשלום לא הושלם. אפשר לנסות שוב.';paint();go('cofin')}}
+/* back from a full-page payment (pay.html → /?pay=ok&o=…#buy) */
+try{const q=new URLSearchParams(location.search);if(q.get('pay')){S.oid=q.get('o')||'';if(q.get('pay')==='ok'){S.paid=true;S.done=true}history.replaceState(null,'',location.pathname+'#buy')}}catch(e){}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.lox==='pay')payDone(e.data.s,e.data.o)});
 function checkout(){
  const f=S.f, inp=(id,l,ac,t='text')=>`<div class="fld"><label for="co${id}">${l}</label><input id="co${id}" data-f="${id}" type="${t}" autocomplete="${ac}" value="${esc(f[id])}"></div>`;
- return `<div class="co" id="co"><p class="demo">סביבת הדגמה: התשלום עדיין לא פעיל, ולא יתבצע חיוב</p><h2 id="cofin">השלמת הזמנה</h2><p>עוד כמה פרטים, והדלת שלכם בדרך להיות חכמה.</p>
+ return `<div class="co" id="co">${CFG.payUrl?'':'<p class="demo">סביבת הדגמה: התשלום עדיין לא פעיל, ולא יתבצע חיוב</p>'}<h2 id="cofin">השלמת הזמנה</h2><p>עוד כמה פרטים, והדלת שלכם בדרך להיות חכמה.</p>
   <h3>פרטים למשלוח</h3><div class="flds">${inp('nm','שם מלא *','name')}${inp('ph','טלפון *','tel','tel')}${inp('em','אימייל','email','email')}${inp('ad','רחוב ומספר *','street-address')}${inp('ct','עיר *','address-level2')}${inp('nt','הערות למשלוח','off')}</div>
   <div class="cpn"><label for="cocp">קוד הנחה</label><div class="cpn-row"><input id="cocp" placeholder="יש לכם קוד?" autocomplete="off" value="${esc(S.cpIn||'')}"><button class="btn b2 sm" data-cpn ${S.cpBusy?'disabled':''}>${S.cpBusy?'בודק…':'החלה'}</button></div>${S.cp?(S.cp.ok?`<p class="cpn-ok">✓ הקוד ${esc(S.cp.code)} הופעל</p>`:`<p class="err">${esc(S.cp.msg)}</p>`):''}</div>
   <div class="sum"><div><span>מחיר ליחידה</span><span class="lat">${ils(KITS[S.kit][2])}</span></div><div><span>משלוח</span><span>חינם</span></div>${TOT().d?`<div class="disc"><span>הנחה (${esc(S.cp.code)})</span><span class="lat">−${ils(TOT().d)}</span></div>`:''}<div class="tot"><span>סה"כ</span><span class="lat">${ils(TOT().tot)}</span></div><small>מחיר השקה.</small></div>
-  ${S.err?'<p class="err">נא למלא את כל שדות החובה (*)</p>':''}
-  <button class="btn b1 wide" data-submit>מעבר לתשלום · ${ils(TOT().tot)}</button>${PAYS}</div>`;
+  ${S.err?'<p class="err">נא למלא את כל שדות החובה (*)</p>':''}${S.payErr?`<p class="err">${esc(S.payErr)}</p>`:''}
+  <button class="btn b1 wide" data-submit ${S.payBusy?'disabled':''}>${S.payBusy?'רק רגע…':'מעבר לתשלום · '+ils(TOT().tot)}</button>${PAYS}</div>`;
 }
 
 /* ---------- render ---------- */
@@ -297,7 +312,7 @@ root.addEventListener('click',e=>{
  if('cpn' in d){e.preventDefault();checkCoupon();return}
  if(d.pm){S.pm=d.pm;paint();return}
  if('submit' in d){const f=S.f;if(!f.nm.trim()||!f.ph.trim()||!f.ad.trim()||!f.ct.trim()){S.err=true;paint();go('co');return}
-  S.err=false;S.oid='LOX-'+Date.now().toString(36).toUpperCase().slice(-6);sendLead();t.textContent='רק רגע…';setTimeout(()=>{S.done=true;S.co=false;paint();toTop()},900);return}
+  S.err=false;S.payErr='';S.oid='LOX-'+Date.now().toString(36).toUpperCase().slice(-6);sendLead();if(CFG.payUrl){startPay();return}t.textContent='רק רגע…';setTimeout(()=>{S.done=true;S.co=false;paint();toTop()},900);return}
  if(t.classList.contains('ann-s')&&!PAGES[t.getAttribute('href').slice(1)]){return}
 });
 root.addEventListener('input',e=>{const t=e.target;if(t.dataset.f)S.f[t.dataset.f]=t.value;if(t.id==='cocp'){S.cpIn=t.value;}if(t.id==='lxnm')S.lead.nm=t.value;if(t.id==='lxph')S.lead.ph=t.value});

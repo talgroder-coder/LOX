@@ -10,7 +10,9 @@ for f in os.listdir(S + '/assets'):
     if f.endswith(('.jpg', '.png')) or f == 'favicon.svg': shutil.copy(S + '/assets/' + f, O + '/assets/' + f)
 ver = lambda f: hashlib.sha256(open(O + '/' + f, 'rb').read()).hexdigest()[:8]
 fonts = 'Rubik:wght@300;400;500;700;800&family=IBM+Plex+Sans+Hebrew:wght@200;300;400;500;700'
-cfg = json.dumps({'fitGrid': True, 'howTitle': 'איך זה עובד?', 'howSteps': ['מזמינים מנעול + התקנה', 'נכנסים לבית ללא מפתח', 'מקבלים אחריות ותמיכה לשנה'], 'howImgs': ['box', 'pad', 'real'], 'shopBuy': True, 'noFit': True, 'noCheck': True, 'twoPlans': True, 'leadsUrl': 'https://script.google.com/macros/s/AKfycbxS3x0BUPnJ5VnvGK_6i8nZO6iU3FC8K-kdjKf1WUvfGiVAP8DZ3cm1ZHFThO3P6QPYxg/exec', 'colorPick': True, 'noCta': True, 'planLabel': 'בחרו חבילה', 'planNames': {'install': 'כולל התקנה', 'cyl': 'כולל החלפת צילינדר'}, 'buyFaq': True, 'optH2': True, 'colorLabel': 'בחרו צבע', 'planRows': [['מנעול חכם LOX', 0], ['משלוח עד הבית', 6], ['12 חודשי אחריות', 10], ['התקנה על ידי מנעולן מקצועי', 7]]}, ensure_ascii=False)
+# Morning payments: the 'LOX - תשלומים' Apps Script web-app URL (tools/payments-apps-script.gs). Empty = demo checkout, no charge.
+PAY_URL = ''
+cfg = json.dumps({'fitGrid': True, 'howTitle': 'איך זה עובד?', 'howSteps': ['מזמינים מנעול + התקנה', 'נכנסים לבית ללא מפתח', 'מקבלים אחריות ותמיכה לשנה'], 'howImgs': ['box', 'pad', 'real'], 'shopBuy': True, 'noFit': True, 'noCheck': True, 'twoPlans': True, 'leadsUrl': 'https://script.google.com/macros/s/AKfycbxS3x0BUPnJ5VnvGK_6i8nZO6iU3FC8K-kdjKf1WUvfGiVAP8DZ3cm1ZHFThO3P6QPYxg/exec', 'payUrl': PAY_URL, 'colorPick': True, 'noCta': True, 'planLabel': 'בחרו חבילה', 'planNames': {'install': 'כולל התקנה', 'cyl': 'כולל החלפת צילינדר'}, 'buyFaq': True, 'optH2': True, 'colorLabel': 'בחרו צבע', 'planRows': [['מנעול חכם LOX', 0], ['משלוח עד הבית', 6], ['12 חודשי אחריות', 10], ['התקנה על ידי מנעולן מקצועי', 7]]}, ensure_ascii=False)
 open(O + '/index.html', 'w', encoding='utf-8').write(f'''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -25,6 +27,14 @@ open(O + '/index.html', 'w', encoding='utf-8').write(f'''<!DOCTYPE html>
 <style>{rd('d1-light.css')}</style></head>
 <body class="js-anim v-light"><div id="app"></div>
 <script>window.LOX={cfg};</script><script src="lox.js?v={ver('lox.js')}"></script></body></html>''')
+# Morning sends the customer here after paying (inside the payment window): tell the site, or go back to it.
+open(O + '/pay.html', 'w', encoding='utf-8').write('''<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>LOX</title></head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:40px 16px">רק רגע…<script>
+var q=new URLSearchParams(location.search),s=q.get('s')==='ok'?'ok':'fail',o=(q.get('o')||'').replace(/[^A-Z0-9-]/g,''),m={lox:'pay',s:s,o:o};
+var t=window.parent!==window?window.parent:window.opener;
+if(t){try{t.postMessage(m,location.origin)}catch(e){}if(window.opener)setTimeout(function(){window.close()},300)}
+if(!t||window.opener)setTimeout(function(){location.replace('/?pay='+s+'&o='+encodeURIComponent(o)+'#buy')},window.opener?800:0);
+</script></body></html>''')
 open(O + '/.nojekyll', 'w').close()
 open(O + '/CNAME', 'w').write('loxsmartlock.com\n')
 print('built', sorted(os.listdir(O)))
