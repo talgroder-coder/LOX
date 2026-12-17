@@ -211,7 +211,7 @@ function buyPage(){
    <div class="opt">${CFG.optH2?`<h2 class="opt-h">${CFG.planLabel}</h2>`:`<div class="opt-l">${CFG.planLabel||'בחירת ערכה'}</div>`}${plans()}
     ${CFG.noFit?'':`<p class="fitlink">לא בטוחים מה מתאים לדלת שלכם? <a href="#" data-go="fit">לבדיקת התאמה ←</a></p>`}</div>
    <div class="qty" dir="rtl"><button data-q="1" aria-label="יותר">+</button><span aria-live="polite">${S.qty}</span><button data-q="-1" aria-label="פחות">−</button></div>
-   <button class="btn b1 wide" data-co>לרכישה · ${ils(k[2]*S.qty)}</button>
+   <button class="btn b1 wide" data-co>לרכישה · ${ils(k[2]*S.qty)}</button>${S.co?'':PAYS}
    <ul class="r-trust"><li>${svg('truck')}משלוח חינם עד הבית</li><li>${svg('shield')}12 חודשי אחריות</li><li>${svg('chat')}תמיכה בוואטסאפ</li></ul>
   </div>
   ${S.co?checkout():''}
