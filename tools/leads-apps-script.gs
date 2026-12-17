@@ -9,7 +9,7 @@ function doPost(e) {
   const sh = SpreadsheetApp.getActive().getSheets()[0];
   if (sh.getLastRow() === 0) sh.appendRow(HEADERS);
   const clean = v => String(v || '').slice(0, 500).replace(/^[=+\-@]/, "'$&"); // no formulas from the web
-  sh.appendRow([new Date(), clean(p.order), clean(p.name), clean(p.phone), clean(p.email), clean(p.street),
+  sh.appendRow([new Date(), clean(p.order), clean(p.name), "'" + clean(p.phone), clean(p.email), clean(p.street),
     clean(p.city), clean(p.notes), clean(p.package), clean(p.color), clean(p.qty), clean(p.total), clean(p.page), 'חדש']);
   const to = ALERT_EMAILS || Session.getEffectiveUser().getEmail();
   MailApp.sendEmail(to, 'LOX – הזמנה חדשה ' + clean(p.order) + ' · ' + clean(p.name),
