@@ -94,13 +94,13 @@ const pick = k => {S.kit=k;try{sessionStorage.setItem('lox_kit',k)}catch(e){}};
 /* ---------- parts ---------- */
 const top = (solid) => `<header class="top ${solid?'solid':''}">
  <div class="ann" role="region" aria-label="עדכונים"><div class="ann-track">${C.banner.map((b,i)=>`<a href="#${b[2]}" class="ann-s ${i===S.slide?'on':''}">${svg(b[0])}<span>${b[1]}</span></a>`).join('')}</div></div>
- <div class="bar"><a href="#" class="logo" aria-label="LOX" data-home>${LOGO}</a><a class="hbuy" href="#buy" tabindex="-1">לרכישה</a><nav class="dnav" aria-label="ניווט ראשי" dir="rtl">${[['why','למה LOX?'],['kit','מה בערכה?'],['reviews','הלקוחות'],['faq','שאלות נפוצות']].map(m=>`<a href="#${m[0]}" class="${route()===m[0]?'on':''}">${m[1]}</a>`).join('')}</nav><div class="dcta" dir="rtl"><a class="btn b2 sm" href="#" data-go="fit">בדיקת התאמה</a><a class="btn b1 sm" href="#buy">לרכישה</a></div><button class="burger" data-menu aria-label="תפריט" aria-expanded="${S.menu}">${svg('menu')}</button></div>
+ <div class="bar"><a href="#" class="logo" aria-label="LOX" data-home>${LOGO}</a><a class="hbuy" href="#buy" tabindex="-1">לרכישה</a><nav class="dnav" aria-label="ניווט ראשי" dir="rtl">${[['why','למה LOX?'],['kit','מה בערכה?'],['reviews','הלקוחות'],['faq','שאלות נפוצות']].map(m=>`<a href="#${m[0]}" class="${route()===m[0]?'on':''}">${m[1]}</a>`).join('')}</nav><div class="dcta" dir="rtl">${CFG.noCheck?'':'<a class="btn b2 sm" href="#" data-go="fit">בדיקת התאמה</a>'}<a class="btn b1 sm" href="#buy">לרכישה</a></div><button class="burger" data-menu aria-label="תפריט" aria-expanded="${S.menu}">${svg('menu')}</button></div>
 </header>`;
 
 const menu = () => `<div class="menu ${S.menu?'open':''}" ${S.menu?'':'hidden'}>
  <div class="menu-in"><div class="menu-top"><span class="logo">${LOGO}</span><button class="burger" data-menu aria-label="סגירה">${svg('x')}</button></div>
  <nav>${[['why','למה LOX?'],['kit','מה בערכה?'],['reviews','הלקוחות'],['faq','שאלות נפוצות']].map(m=>`<a href="#${m[0]}">${m[1]}</a>`).join('')}</nav>
- <div class="menu-cta"><a class="btn b1" href="#" data-go="fit">בדיקת התאמה</a><a class="btn b2" href="#buy">לרכישה</a></div>
+ <div class="menu-cta">${CFG.noCheck?'':'<a class="btn b1" href="#" data-go="fit">בדיקת התאמה</a>'}<a class="btn b2" href="#buy">לרכישה</a></div>
  <a class="menu-wa" href="${WA('היי, אשמח לשמוע עוד על LOX')}" target="_blank" rel="noopener">${svg('wa')}דברו איתנו בוואטסאפ</a>
  </div></div>`;
 
@@ -178,8 +178,8 @@ const PAGES = {
   <div class="revs">${C.reviews.map(r=>`<figure><div class="stars" aria-label="5 כוכבים">★★★★★</div><blockquote>${r[0]}</blockquote><figcaption>${r[1]}</figcaption></figure>`).join('')}</div><p class="note">* התגובות להמחשה</p>${cta()}`,
  faq:()=>`${pageHead('שאלות נפוצות')}<div class="faq">${C.faq.map((f,i)=>`<div class="qa ${S.faq===i?'open':''}"><button data-faq="${i}" aria-expanded="${S.faq===i}"><span>${f[0]}</span><i aria-hidden="true">+</i></button><div class="qa-a" ${S.faq===i?'':'hidden'}><p>${f[1]}</p></div></div>`).join('')}</div>${cta()}`,
  buy:()=>buyPage(),
- check:()=>`<div class="ckw"><a href="#buy" class="ck-back">${svg('back')}<span>חזרה</span></a><div class="co ck"><div class="co-fit" id="cofit"><h1>רגע לפני הרכישה, האם LOX מתאים לך?</h1><p class="cf-sub">אנחנו רוצים לוודא שהמנעול אכן מתאים לדלת שלכם</p><p class="cf-ask">אנא בדקו את ארבעת הדברים הבאים</p>${fitGrid(true)}</div></div></div><a class="btn shop cobar" href="#order">בדקתי, ממשיכים להזמנה</a>`,
- order:()=>S.done?buyPage():`<div class="ckw"><a href="#check" class="ck-back">${svg('back')}<span>חזרה</span></a>${checkout()}</div>`
+ check:()=>CFG.noCheck?PAGES.order():`<div class="ckw"><a href="#buy" class="ck-back">${svg('back')}<span>חזרה</span></a><div class="co ck"><div class="co-fit" id="cofit"><h1>רגע לפני הרכישה, האם LOX מתאים לך?</h1><p class="cf-sub">אנחנו רוצים לוודא שהמנעול אכן מתאים לדלת שלכם</p><p class="cf-ask">אנא בדקו את ארבעת הדברים הבאים</p>${fitGrid(true)}</div></div></div><a class="btn shop cobar" href="#order">בדקתי, ממשיכים להזמנה</a>`,
+ order:()=>S.done?buyPage():`<div class="ckw"><a href="#${CFG.noCheck?'buy':'check'}" class="ck-back">${svg('back')}<span>חזרה</span></a>${checkout()}</div>`
 };
 
 
@@ -271,7 +271,7 @@ root.addEventListener('click',e=>{
  const d=t.dataset;
  if('menu' in d){S.menu=!S.menu;paint();return}
  if('home' in d){e.preventDefault();S.menu=false;if(location.hash){history.pushState('',document.title,location.pathname+location.search)}paint();toTop();return}
- if(d.go==='fit'&&CFG.noFit){e.preventDefault();S.menu=false;location.hash='check';return}
+ if(d.go==='fit'&&CFG.noFit){e.preventDefault();S.menu=false;location.hash=CFG.noCheck?'buy':'check';return}
  if(d.go){e.preventDefault();S.menu=false;if(PAGES[route()]){history.pushState('',document.title,location.pathname+location.search);paint()}else paint();requestAnimationFrame(()=>go(d.go));return}
  if(d.kit){pick(d.kit);S.co=false;return}
  if(d.a){const a=d.a;
@@ -286,7 +286,7 @@ root.addEventListener('click',e=>{
  if(d.pick){pick(d.pick);paint();return}
  if(d.q){S.qty=Math.min(5,Math.max(1,S.qty+(+d.q)));paint();return}
  if('fin' in d){e.preventDefault();go('cofin');return}
- if('co' in d&&CFG.noFit){location.hash='check';return}
+ if('co' in d&&CFG.noFit){location.hash=CFG.noCheck?'order':'check';return}
  if('co' in d){S.co=true;paint();go('co');return}
  if(d.pm){S.pm=d.pm;paint();return}
  if('submit' in d){const f=S.f;if(!f.nm.trim()||!f.ph.trim()||!f.ad.trim()||!f.ct.trim()){S.err=true;paint();go('co');return}
