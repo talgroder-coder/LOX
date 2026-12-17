@@ -222,15 +222,16 @@ function buyPage(){
   <div class="sticky"><span><b class="lat">${ils(k[2]*S.qty)}</b><small>${KITS[S.kit][0]}</small></span><button class="btn b1" data-co>לרכישה</button></div>
  </div>`;
 }
+const PAYS=`<div class="pays" aria-label="אמצעי תשלום: כרטיס אשראי, ביט, Apple Pay, Google Pay"><span class="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>אשראי</span><span class="pay pay-bit" dir="ltr">bit</span><span class="pay" dir="ltr">Apple Pay</span><span class="pay" dir="ltr">Google Pay</span></div><p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>תשלום מאובטח בעמוד הסליקה</p>`;
+/* send each order to the Google Sheet (Apps Script web app); CFG.leadsUrl is set in build.py */
+function sendLead(){if(!CFG.leadsUrl)return;const f=S.f,k=KITS[S.kit];const d=new URLSearchParams({order:S.oid,name:f.nm,phone:f.ph,email:f.em,street:f.ad,city:f.ct,notes:f.nt,package:k[0],color:S.color==='black'?'שחור':'כסוף',qty:S.qty,total:k[2]*S.qty,page:location.href});try{fetch(CFG.leadsUrl,{method:'POST',mode:'no-cors',body:d})}catch(e){}}
 function checkout(){
  const f=S.f, inp=(id,l,ac,t='text')=>`<div class="fld"><label for="co${id}">${l}</label><input id="co${id}" data-f="${id}" type="${t}" autocomplete="${ac}" value="${esc(f[id])}"></div>`;
  return `<div class="co" id="co"><p class="demo">סביבת הדגמה: התשלום עדיין לא פעיל, ולא יתבצע חיוב</p><h2 id="cofin">השלמת הזמנה</h2><p>עוד כמה פרטים, והדלת שלכם בדרך להיות חכמה.</p>
   <h3>פרטים למשלוח</h3><div class="flds">${inp('nm','שם מלא *','name')}${inp('ph','טלפון *','tel','tel')}${inp('em','אימייל','email','email')}${inp('ad','רחוב ומספר *','street-address')}${inp('ct','עיר *','address-level2')}${inp('nt','הערות למשלוח','off')}</div>
-  <h3>תשלום</h3><div class="pms" role="group" aria-label="אמצעי תשלום">${[['כרטיס אשראי','כרטיס אשראי'],['ביט','ביט'],['אפל פיי / גוגל פיי','Apple Pay / Google Pay']].map(m=>`<button data-pm="${m[1]}" class="${S.pm===m[1]?'sel':''}" aria-pressed="${S.pm===m[1]}">${m[0]}</button>`).join('')}</div>
-  <p class="small">פרטי התשלום יוזנו בשלב הבא, לאחר חיבור שירות הסליקה. בשלב זה ההזמנה נרשמת ללא חיוב.</p>
   <div class="sum"><div><span>מחיר ליחידה</span><span class="lat">${ils(KITS[S.kit][2])}</span></div><div><span>משלוח</span><span>חינם</span></div><div class="tot"><span>סה"כ</span><span class="lat">${ils(KITS[S.kit][2]*S.qty)}</span></div><small>מחיר השקה.</small></div>
   ${S.err?'<p class="err">נא למלא את כל שדות החובה (*)</p>':''}
-  <button class="btn b1 wide" data-submit>אישור הזמנה · ${ils(KITS[S.kit][2]*S.qty)}</button></div>`;
+  <button class="btn b1 wide" data-submit>מעבר לתשלום · ${ils(KITS[S.kit][2]*S.qty)}</button>${PAYS}</div>`;
 }
 
 /* ---------- render ---------- */
@@ -290,7 +291,7 @@ root.addEventListener('click',e=>{
  if('co' in d){S.co=true;paint();go('co');return}
  if(d.pm){S.pm=d.pm;paint();return}
  if('submit' in d){const f=S.f;if(!f.nm.trim()||!f.ph.trim()||!f.ad.trim()||!f.ct.trim()){S.err=true;paint();go('co');return}
-  S.err=false;S.oid='LOX-'+Date.now().toString(36).toUpperCase().slice(-6);t.textContent='רק רגע…';setTimeout(()=>{S.done=true;S.co=false;paint();toTop()},900);return}
+  S.err=false;S.oid='LOX-'+Date.now().toString(36).toUpperCase().slice(-6);sendLead();t.textContent='רק רגע…';setTimeout(()=>{S.done=true;S.co=false;paint();toTop()},900);return}
  if(t.classList.contains('ann-s')&&!PAGES[t.getAttribute('href').slice(1)]){return}
 });
 root.addEventListener('input',e=>{const t=e.target;if(t.dataset.f)S.f[t.dataset.f]=t.value;if(t.id==='lxnm')S.lead.nm=t.value;if(t.id==='lxph')S.lead.ph=t.value});

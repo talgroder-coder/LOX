@@ -275,6 +275,15 @@ body.phone .top{top:0;margin-bottom:-102px;height:102px}
 .faqh{padding:10px 0 60px}
 .faqh h2{font-weight:300;font-size:clamp(32px,9vw,44px);margin-bottom:6px}
 
+/* payment method badges under the pay button (Tal 17 Dec) */
+.pays{display:flex;flex-wrap:nowrap;justify-content:center;gap:5px;margin-top:14px}
+.pay{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 8px;border:1px solid rgba(10,10,11,.14);border-radius:8px;background:#fff;font-size:12px;font-weight:600;color:#0A0A0B;white-space:nowrap}
+@media(max-width:370px){.pay{padding:0 6px;font-size:11px}.pay svg{width:15px;height:15px}}
+.pay svg{width:18px;height:18px}
+.pay-bit{font-weight:800;font-size:15px;letter-spacing:-.02em}
+.secure{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:12.5px;opacity:.7}
+.secure svg{width:14px;height:14px}
+
 /* D1 · לילה: black stage, lavender light */
 body{--logo:#C1B6FA}
 .reasons li{background:var(--panel);border:1px solid var(--line)}
