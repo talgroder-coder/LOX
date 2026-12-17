@@ -23,4 +23,5 @@ open(O + '/index.html', 'w', encoding='utf-8').write(f'''<!DOCTYPE html>
 <body class="js-anim v-light"><div id="app"></div>
 <script>window.LOX={cfg};</script><script src="lox.js?v={ver('lox.js')}"></script></body></html>''')
 open(O + '/.nojekyll', 'w').close()
+open(O + '/CNAME', 'w').write('loxsmartlock.com\n')
 print('built', sorted(os.listdir(O)))
