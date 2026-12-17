@@ -284,6 +284,15 @@ body.phone .top{top:0;margin-bottom:-102px;height:102px}
 .secure{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:12.5px;opacity:.7}
 .secure svg{width:14px;height:14px}
 
+/* discount code (Tal 17 Dec) */
+.cpn{margin-top:18px;text-align:right}
+.cpn label{display:block;font-size:13px;margin-bottom:6px}
+.cpn-row{display:flex;gap:8px}
+.cpn-row input{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid rgba(10,10,11,.15);padding:0 14px;font:inherit;text-transform:uppercase}
+.cpn-row .btn{height:46px;white-space:nowrap}
+.cpn-ok{color:#14803c;font-size:13px;margin-top:6px}
+.sum .disc{display:flex;justify-content:space-between;color:#14803c}
+
 /* D1 · לילה: black stage, lavender light */
 body{--logo:#C1B6FA}
 .reasons li{background:var(--panel);border:1px solid var(--line)}

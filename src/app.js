@@ -196,7 +196,7 @@ function plans(){
  </div>`;
 }
 function buyPage(){
- if (S.done) return `<div class="ord"><div class="r-mark">✓</div><h1>ההזמנה התקבלה!</h1><div class="oid lat">${esc(S.oid)}</div><p>שמרנו את הפרטים. ניצור איתכם קשר לתיאום התשלום והמשלוח, ובקרוב הדלת שלכם נפתחת בטביעת אצבע.</p><a class="btn b1" href="${WA('היי! ביצעתי הזמנה באתר LOX, מספר הזמנה '+S.oid+', '+S.qty+'× '+KITS[S.kit][0]+', סה"כ '+ils(KITS[S.kit][2]*S.qty)+'. '+S.f.nm+', '+S.f.ct)}" target="_blank" rel="noopener">עדכנו אותי בוואטסאפ</a><a class="q-back" href="#" data-home>→ חזרה לאתר</a></div>`;
+ if (S.done) return `<div class="ord"><div class="r-mark">✓</div><h1>ההזמנה התקבלה!</h1><div class="oid lat">${esc(S.oid)}</div><p>שמרנו את הפרטים. ניצור איתכם קשר לתיאום התשלום והמשלוח, ובקרוב הדלת שלכם נפתחת בטביעת אצבע.</p><a class="btn b1" href="${WA('היי! ביצעתי הזמנה באתר LOX, מספר הזמנה '+S.oid+', '+S.qty+'× '+KITS[S.kit][0]+', סה"כ '+ils(TOT().tot)+(S.cp&&S.cp.ok?' (קוד '+S.cp.code+')':'')+'. '+S.f.nm+', '+S.f.ct)}" target="_blank" rel="noopener">עדכנו אותי בוואטסאפ</a><a class="q-back" href="#" data-home>→ חזרה לאתר</a></div>`;
  const k = KITS[S.kit], gal = S.color==='black'?['black','door','pad','box']:['silver','real','lake','box'];
  const kits = ['install','lock','cyl'].concat(S.kit==='smith'?['smith']:[]);
  return `<div class="buy">
@@ -224,14 +224,18 @@ function buyPage(){
 }
 const PAYS=`<div class="pays" aria-label="אמצעי תשלום: כרטיס אשראי, ביט, Apple Pay, Google Pay"><span class="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>אשראי</span><span class="pay pay-bit" dir="ltr">bit</span><span class="pay" dir="ltr">Apple Pay</span><span class="pay" dir="ltr">Google Pay</span></div><p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>תשלום מאובטח בעמוד הסליקה</p>`;
 /* send each order to the Google Sheet (Apps Script web app); CFG.leadsUrl is set in build.py */
-function sendLead(){if(!CFG.leadsUrl)return;const f=S.f,k=KITS[S.kit];const d=new URLSearchParams({order:S.oid,name:f.nm,phone:f.ph,email:f.em,street:f.ad,city:f.ct,notes:f.nt,package:k[0],color:S.color==='black'?'שחור':'כסוף',qty:S.qty,total:k[2]*S.qty,page:location.href});try{fetch(CFG.leadsUrl,{method:'POST',mode:'no-cors',body:d})}catch(e){}}
+/* order totals incl. discount code (codes live in the "קודי הנחה" tab of the leads sheet) */
+const TOT=()=>{const sub=KITS[S.kit][2]*S.qty,c=S.cp;const d=c&&c.ok?(c.type==='%'?Math.round(sub*Math.min(c.value,100)/100):Math.min(c.value,sub)):0;return{sub,d,tot:sub-d}};
+function checkCoupon(){const code=(S.cpIn||'').trim();if(!code){S.cp=null;paint();return}if(!CFG.leadsUrl)return;S.cpBusy=true;paint();fetch(CFG.leadsUrl+'?coupon='+encodeURIComponent(code)).then(r=>r.json()).then(j=>{S.cp=j.ok?j:{ok:false,msg:j.msg||'הקוד לא תקף'}}).catch(()=>{S.cp={ok:false,msg:'לא הצלחנו לבדוק את הקוד, נסו שוב'}}).finally(()=>{S.cpBusy=false;paint();const el=document.getElementById('cocp');if(el)el.focus()})}
+function sendLead(){if(!CFG.leadsUrl)return;const f=S.f,k=KITS[S.kit];const d=new URLSearchParams({order:S.oid,name:f.nm,phone:f.ph,email:f.em,street:f.ad,city:f.ct,notes:f.nt,package:k[0],color:S.color==='black'?'שחור':'כסוף',qty:S.qty,subtotal:k[2]*S.qty,total:TOT().tot,coupon:S.cp&&S.cp.ok?S.cp.code:'',page:location.href});try{fetch(CFG.leadsUrl,{method:'POST',mode:'no-cors',body:d})}catch(e){}}
 function checkout(){
  const f=S.f, inp=(id,l,ac,t='text')=>`<div class="fld"><label for="co${id}">${l}</label><input id="co${id}" data-f="${id}" type="${t}" autocomplete="${ac}" value="${esc(f[id])}"></div>`;
  return `<div class="co" id="co"><p class="demo">סביבת הדגמה: התשלום עדיין לא פעיל, ולא יתבצע חיוב</p><h2 id="cofin">השלמת הזמנה</h2><p>עוד כמה פרטים, והדלת שלכם בדרך להיות חכמה.</p>
   <h3>פרטים למשלוח</h3><div class="flds">${inp('nm','שם מלא *','name')}${inp('ph','טלפון *','tel','tel')}${inp('em','אימייל','email','email')}${inp('ad','רחוב ומספר *','street-address')}${inp('ct','עיר *','address-level2')}${inp('nt','הערות למשלוח','off')}</div>
-  <div class="sum"><div><span>מחיר ליחידה</span><span class="lat">${ils(KITS[S.kit][2])}</span></div><div><span>משלוח</span><span>חינם</span></div><div class="tot"><span>סה"כ</span><span class="lat">${ils(KITS[S.kit][2]*S.qty)}</span></div><small>מחיר השקה.</small></div>
+  <div class="cpn"><label for="cocp">קוד הנחה</label><div class="cpn-row"><input id="cocp" placeholder="יש לכם קוד?" autocomplete="off" value="${esc(S.cpIn||'')}"><button class="btn b2 sm" data-cpn ${S.cpBusy?'disabled':''}>${S.cpBusy?'בודק…':'החלה'}</button></div>${S.cp?(S.cp.ok?`<p class="cpn-ok">✓ הקוד ${esc(S.cp.code)} הופעל</p>`:`<p class="err">${esc(S.cp.msg)}</p>`):''}</div>
+  <div class="sum"><div><span>מחיר ליחידה</span><span class="lat">${ils(KITS[S.kit][2])}</span></div><div><span>משלוח</span><span>חינם</span></div>${TOT().d?`<div class="disc"><span>הנחה (${esc(S.cp.code)})</span><span class="lat">−${ils(TOT().d)}</span></div>`:''}<div class="tot"><span>סה"כ</span><span class="lat">${ils(TOT().tot)}</span></div><small>מחיר השקה.</small></div>
   ${S.err?'<p class="err">נא למלא את כל שדות החובה (*)</p>':''}
-  <button class="btn b1 wide" data-submit>מעבר לתשלום · ${ils(KITS[S.kit][2]*S.qty)}</button>${PAYS}</div>`;
+  <button class="btn b1 wide" data-submit>מעבר לתשלום · ${ils(TOT().tot)}</button>${PAYS}</div>`;
 }
 
 /* ---------- render ---------- */
@@ -289,12 +293,13 @@ root.addEventListener('click',e=>{
  if('fin' in d){e.preventDefault();go('cofin');return}
  if('co' in d&&CFG.noFit&&!CFG.noCheck){location.hash='check';return}
  if('co' in d){S.co=true;paint();go('co');return}
+ if('cpn' in d){e.preventDefault();checkCoupon();return}
  if(d.pm){S.pm=d.pm;paint();return}
  if('submit' in d){const f=S.f;if(!f.nm.trim()||!f.ph.trim()||!f.ad.trim()||!f.ct.trim()){S.err=true;paint();go('co');return}
   S.err=false;S.oid='LOX-'+Date.now().toString(36).toUpperCase().slice(-6);sendLead();t.textContent='רק רגע…';setTimeout(()=>{S.done=true;S.co=false;paint();toTop()},900);return}
  if(t.classList.contains('ann-s')&&!PAGES[t.getAttribute('href').slice(1)]){return}
 });
-root.addEventListener('input',e=>{const t=e.target;if(t.dataset.f)S.f[t.dataset.f]=t.value;if(t.id==='lxnm')S.lead.nm=t.value;if(t.id==='lxph')S.lead.ph=t.value});
+root.addEventListener('input',e=>{const t=e.target;if(t.dataset.f)S.f[t.dataset.f]=t.value;if(t.id==='cocp'){S.cpIn=t.value;}if(t.id==='lxnm')S.lead.nm=t.value;if(t.id==='lxph')S.lead.ph=t.value});
 root.addEventListener('submit',e=>{e.preventDefault();if(!S.lead.nm.trim()||!S.lead.ph.trim()){S.leadErr=true;paint();return}S.leadErr=false;S.leadSent=true;paint();window.open(WA('בקשת בדיקת התאמה: '+S.lead.nm+', '+S.lead.ph),'_blank','noopener')});
 // rotating banner
 setInterval(()=>{if(document.hidden)return;S.slide=(S.slide+1)%C.banner.length;root.querySelectorAll('.ann-s').forEach((s,i)=>s.classList.toggle('on',i===S.slide))},3800);
