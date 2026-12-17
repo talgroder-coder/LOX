@@ -266,7 +266,7 @@ function paint(keepScroll){
  const r = route(), page = PAGES[r];
  const a=document.activeElement, fid=a&&a.id;
  root.innerHTML = page
-  ? `${top(true)}<main class="page pg-${r}">${page()}</main>${['buy','check','order'].includes(r)?'':footer()}${menu()}`
+  ? `${top(true)}<main class="page pg-${r}">${page()}</main>${footer()}${menu()}`
   : `${top(false)}<main class="home">${hero()}${trust()}${reasons()}${(CFG.extra||'')}${CFG.noFit?'':fit()}${whyHome()}${CFG.colorPick?colorSec():''}${faqHome()}${CFG.noCta?'':homeCta()}</main><a class="mcta btn" href="#" data-go="fit">בדיקת התאמה</a>${footer()}${menu()}`;
  document.body.dataset.route = r||'home';
  document.body.classList.toggle('noscroll', S.menu);
