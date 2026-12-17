@@ -10,7 +10,7 @@ for f in os.listdir(S + '/assets'):
     if f.endswith(('.jpg', '.png')) or f == 'favicon.svg': shutil.copy(S + '/assets/' + f, O + '/assets/' + f)
 ver = lambda f: hashlib.sha256(open(O + '/' + f, 'rb').read()).hexdigest()[:8]
 fonts = 'Rubik:wght@300;400;500;700;800&family=IBM+Plex+Sans+Hebrew:wght@200;300;400;500;700'
-cfg = json.dumps({'fitGrid': True, 'howTitle': 'איך זה עובד?', 'howSteps': ['מזמינים מנעול + התקנה', 'נכנסים לבית ללא מפתח', 'מקבלים אחריות ותמיכה לשנה'], 'howImgs': ['box', 'pad', 'real'], 'shopBuy': True, 'noFit': True, 'noCheck': True, 'colorPick': True, 'noCta': True, 'planLabel': 'בחרו חבילה', 'planNames': {'install': 'כולל התקנה', 'cyl': 'כולל החלפת צילינדר'}, 'buyFaq': True, 'optH2': True, 'colorLabel': 'בחרו צבע', 'planRows': [['מנעול חכם LOX', 0], ['משלוח עד הבית', 6], ['12 חודשי אחריות', 10], ['התקנה על ידי מנעולן מקצועי', 7], ['רכישת צילינדר תואם', 8]]}, ensure_ascii=False)
+cfg = json.dumps({'fitGrid': True, 'howTitle': 'איך זה עובד?', 'howSteps': ['מזמינים מנעול + התקנה', 'נכנסים לבית ללא מפתח', 'מקבלים אחריות ותמיכה לשנה'], 'howImgs': ['box', 'pad', 'real'], 'shopBuy': True, 'noFit': True, 'noCheck': True, 'twoPlans': True, 'colorPick': True, 'noCta': True, 'planLabel': 'בחרו חבילה', 'planNames': {'install': 'כולל התקנה', 'cyl': 'כולל החלפת צילינדר'}, 'buyFaq': True, 'optH2': True, 'colorLabel': 'בחרו צבע', 'planRows': [['מנעול חכם LOX', 0], ['משלוח עד הבית', 6], ['12 חודשי אחריות', 10], ['התקנה על ידי מנעולן מקצועי', 7]]}, ensure_ascii=False)
 open(O + '/index.html', 'w', encoding='utf-8').write(f'''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

@@ -88,7 +88,7 @@ const ART = {
 const QALT=['ידית ומפתח בצילינדר בדלת כניסה','צילינדר עם פרפר','מדידת עובי הפרפר: 6.5 מ"מ','גוף הצילינדר בולט מהדלת 3 עד 15 מ"מ'];
 /* ---------- state ---------- */
 const S = {step:0,result:'',lead:{nm:'',ph:''},leadErr:false,leadSent:false,color:'black',kit:'install',qty:1,pm:'כרטיס אשראי',f:{nm:'',ph:'',em:'',ad:'',ct:'',nt:''},err:false,done:false,oid:'',faq:-1,menu:false,slide:0,gal:0,co:false};
-try{const k=sessionStorage.getItem('lox_kit');if(KITS[k])S.kit=k}catch(e){}
+try{const k=sessionStorage.getItem('lox_kit');if(KITS[k]&&(!CFG.twoPlans||k==='lock'||k==='install'))S.kit=k}catch(e){}
 const pick = k => {S.kit=k;try{sessionStorage.setItem('lox_kit',k)}catch(e){}};
 
 /* ---------- parts ---------- */
@@ -186,7 +186,7 @@ const PAGES = {
 
 const PLAN_NAME=Object.assign({lock:'התקנה עצמית',install:'התקנה ע״י מנעולן מקצועי',cyl:'צילינדר + התקנה',smith:'מנעולן + התקנה'},CFG.planNames||{});
 function plans(){
- const ids=['lock','install',S.kit==='smith'?'smith':'cyl'];
+ const ids=CFG.twoPlans?['lock','install']:['lock','install',S.kit==='smith'?'smith':'cyl'];
  const has={lock:[1,1,1,1,1,1,1,0,0,0,1],install:[1,1,1,1,1,1,1,1,0,0,1],cyl:[1,1,1,1,1,1,1,1,1,0,1],smith:[1,1,1,1,1,1,1,1,0,1,1]};
  const rows=C.kit.concat(['משלוח עד הבית','התקנה ע״י מנעולן מקצועי','צילינדר תואם, החלפה והתקנה','שירות מנעולן לטיפול במנעול','12 חודשי אחריות']);
  const show=rows.map((r,i)=>i!==8&&i!==9?true:ids.some(id=>has[id][i]));
