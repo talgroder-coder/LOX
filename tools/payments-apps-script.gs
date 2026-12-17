@@ -15,7 +15,8 @@
 
 const SHEET_ID = '1u26eN1PNxgIpTsSVjHL6TCeLPiDWFTUx4GDt5IkURkY';
 const SITE = 'https://loxsmartlock.com';
-const PLANS = { lock: ['מנעול חכם LOX + משלוח עד הבית (התקנה עצמית)', 890], install: ['מנעול חכם LOX + התקנה ע״י מנעולן מקצועי + משלוח עד הבית', 1290] };
+// Only one package for now (Tal, 17 Dec): installed, ₪1,350. Keep in step with KITS.install in src/app.js.
+const PLANS = { install: ['מנעול חכם LOX + התקנה ע״י מנעולן מקצועי + משלוח עד הבית', 1350] };
 const COLORS = { black: 'שחור', silver: 'כסוף' };
 const PAY_TAB = 'תשלומים';
 const PAY_HEADERS = ['תאריך', 'מספר הזמנה', 'שם', 'טלפון', 'אימייל', 'חבילה', 'צבע', 'כמות', 'קוד הנחה', 'הנחה ₪', 'לתשלום ₪', 'סטטוס תשלום', 'מספר חשבונית', 'מזהה מסמך', 'עודכן'];
