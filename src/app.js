@@ -66,13 +66,13 @@ const RES = {
  fix:{mark:'✎',h:'נשמח לבדוק את ההתאמה עבורכם',p:'השאירו פרטים, ונציג מטעמנו יחזור אליכם לבדיקת התאמה והמלצה על הפתרון המתאים.',kits:null,wa:['או שלחו תמונה של הדלת בוואטסאפ ←','היי, עשיתי בדיקת התאמה ונראה שנדרשת התאמה לדלת. אשמח שתבדקו, מצרפ/ת תמונה']}
 };
 const IMG = {
- black:['assets/render-black.jpg','LOX 7 בשחור: מנעול ולוח מקשים על במה'],
- silver:['assets/render-silver.jpg','LOX 7 בכסוף: מנעול ולוח מקשים על במה'],
+ black:['assets/render-black.jpg','LOX בשחור: מנעול ולוח מקשים על במה'],
+ silver:['assets/render-silver.jpg','LOX בכסוף: מנעול ולוח מקשים על במה'],
  door:['assets/render-door.jpg','מנעול LOX על דלת, מבפנים ומבחוץ'],
  real:['assets/photo-door-a.jpg','LOX כסוף על דלת בבית'],
  pad:['assets/photo-keypad.jpg','לוח מקשים LOX ליד דלת כניסה'],
- lake:['assets/render-lake.jpg','LOX 7 בכסוף על סלע מול אגם'],
- box:['assets/render-box.jpg','מארז LOX 7']
+ lake:['assets/render-lake.jpg','LOX בכסוף על סלע מול אגם'],
+ box:['assets/render-box.jpg','מארז LOX']
 };
 const img = (k, cls='') => `<img class="${cls}" src="${IMG[k][0]}" alt="${IMG[k][1]}" loading="lazy">`;
 
@@ -205,7 +205,7 @@ function buyPage(){
  const kits = ['install','lock','cyl'].concat(S.kit==='smith'?['smith']:[]);
  return `<div class="buy">
   <a href="#" class="pg-back" data-home>${svg('back')}<span>→ חזרה לאתר</span></a>
-  <div class="b-head"><h1 class="b-name" dir="ltr"><span class="logo">${LOGO}</span><span>7</span></h1><p class="b-sub">${C.sub}</p></div>
+  <div class="b-head"><h1 class="b-name" dir="ltr"><span class="logo">${LOGO}</span></h1><p class="b-sub">${C.sub}</p></div>
   <div class="gal" tabindex="0" aria-label="תמונות">${gal.map(g=>`<div class="g">${img(g)}</div>`).join('')}</div>
   <div class="gal-dots" aria-hidden="true">${gal.map((g,i)=>`<i class="${i===S.gal?'on':''}"></i>`).join('')}</div>
   <div class="buy-in">
