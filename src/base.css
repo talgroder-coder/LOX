@@ -301,3 +301,9 @@ body.phone .top{top:0;margin-bottom:-102px;height:102px}
 .paybox iframe{flex:1;width:100%;border:0;background:#fff}
 .payout{display:block;text-align:center;padding:10px;font-size:13px;color:var(--mut)}
 @media (max-width:600px){.paywin{padding:0}.paybox{border-radius:0;height:100%;border:0}}
+/* checkout form rules */
+.fld.bad input{border-color:#e5484d}
+.fld .err{margin-top:4px;font-size:13.5px}
+.warn{color:#b26b00;font-size:13.5px;margin-top:4px}
+.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.cp-note{display:block;margin-top:8px;color:var(--ok);font-weight:500}

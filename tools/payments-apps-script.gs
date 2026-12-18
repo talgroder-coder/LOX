@@ -34,6 +34,8 @@ function setup() {
   const p = props_();
   if (!p.getProperty('NOTIFY_KEY')) p.setProperty('NOTIFY_KEY', Utilities.getUuid().replace(/-/g, ''));
   payTab_();
+  const ct = SpreadsheetApp.openById(SHEET_ID).getSheetByName('קודי הנחה');
+  if (ct && !String(ct.getRange(1, 9).getValue()).trim()) ct.getRange(1, 9).setValue('הודעה ללקוח').setFontWeight('bold');
   const sh = SpreadsheetApp.openById(SHEET_ID).getSheets()[0];
   const rng = sh.getRange(2, STATUS_COL, 1999, 1);
   rng.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(ALL_STATUSES, true).setAllowInvalid(false).build());
@@ -98,13 +100,18 @@ function coupon_(raw, subtotal) {
     if (max > 0 && used > max) return null; // the orders script may already have counted this order
     const value = Number(r[2]) || 0; if (value <= 0) return null;
     const off = String(r[1]).trim() === '₪' ? Math.min(value, subtotal) : Math.round(subtotal * Math.min(value, 100) / 100);
-    return { code: code, off: off };
+    return { code: code, off: off, note: String(r[8] || '').trim().slice(0, 200) };
   }
   return null;
 }
 
 // ---- web app ----
-function doGet(e) { return json_({ ok: true, service: 'lox-payments' }); }
+// GET ?coupon=CODE → the customer message for a valid code (column I "הודעה ללקוח" in 'קודי הנחה'), shown under the total.
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.coupon) { const cp = coupon_(p.coupon, PLANS.install[1]); return json_({ ok: !!cp, note: cp ? cp.note : '' }); }
+  return json_({ ok: true, service: 'lox-payments' });
+}
 
 function doPost(e) {
   const p = (e && e.parameter) || {};

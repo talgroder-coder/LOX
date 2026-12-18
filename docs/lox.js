@@ -87,7 +87,7 @@ const ART = {
 
 const QALT=['ידית ומפתח בצילינדר בדלת כניסה','צילינדר עם פרפר','מדידת עובי הפרפר: 6.5 מ"מ','גוף הצילינדר בולט מהדלת 3 עד 15 מ"מ'];
 /* ---------- state ---------- */
-const S = {step:0,result:'',lead:{nm:'',ph:''},leadErr:false,leadSent:false,color:'black',kit:'install',qty:1,pm:'כרטיס אשראי',f:{nm:'',ph:'',em:'',ad:'',ct:'',nt:''},err:false,done:false,oid:'',faq:-1,menu:false,slide:0,gal:0,co:false};
+const S = {step:0,result:'',lead:{nm:'',ph:''},leadErr:false,leadSent:false,color:'black',kit:'install',qty:1,pm:'כרטיס אשראי',f:{fn:'',ln:'',nm:'',ph:'',em:'',ad:'',hn:'',ct:'',nt:''},fe:{},err:false,done:false,oid:'',faq:-1,menu:false,slide:0,gal:0,co:false};
 try{const k=sessionStorage.getItem('lox_kit');if(!CFG.onePlan&&KITS[k]&&(!CFG.twoPlans||k==='lock'||k==='install'))S.kit=k}catch(e){}
 const pick = k => {if(CFG.onePlan)k='install';S.kit=k;try{sessionStorage.setItem('lox_kit',k)}catch(e){}};
 
@@ -231,7 +231,7 @@ const PAYS=`<div class="pays" aria-label="אמצעי תשלום: כרטיס אש
 /* send each order to the Google Sheet (Apps Script web app); CFG.leadsUrl is set in build.py */
 /* order totals incl. discount code (codes live in the "קודי הנחה" tab of the leads sheet) */
 const TOT=()=>{const sub=KITS[S.kit][2]*S.qty,c=S.cp;const d=c&&c.ok?(c.type==='%'?Math.round(sub*Math.min(c.value,100)/100):Math.min(c.value,sub)):0;return{sub,d,tot:sub-d}};
-function checkCoupon(){const code=(S.cpIn||'').trim();if(!code){S.cp=null;paint();return}if(!CFG.leadsUrl)return;S.cpBusy=true;paint();fetch(CFG.leadsUrl+'?'+new URLSearchParams({coupon:code,name:S.f.nm,phone:S.f.ph,email:S.f.em,city:S.f.ct,package:KITS[S.kit][0],subtotal:KITS[S.kit][2]*S.qty,page:location.href})).then(r=>r.json()).then(j=>{S.cp=j.ok?j:{ok:false,msg:j.msg||'הקוד לא תקף'}}).catch(()=>{S.cp={ok:false,msg:'לא הצלחנו לבדוק את הקוד, נסו שוב'}}).finally(()=>{S.cpBusy=false;paint();const el=document.getElementById('cocp');if(el)el.focus()})}
+function checkCoupon(){const code=(S.cpIn||'').trim();if(!code){S.cp=null;paint();return}if(!CFG.leadsUrl)return;S.cpBusy=true;paint();fetch(CFG.leadsUrl+'?'+new URLSearchParams({coupon:code,name:S.f.nm,phone:S.f.ph,email:S.f.em,city:S.f.ct,package:KITS[S.kit][0],subtotal:KITS[S.kit][2]*S.qty,page:location.href})).then(r=>r.json()).then(j=>{S.cp=j.ok?j:{ok:false,msg:j.msg||'הקוד לא תקף'};if(j.ok&&CFG.msgUrl)return fetch(CFG.msgUrl+'?'+new URLSearchParams({coupon:code})).then(r=>r.json()).then(m=>{if(m.note&&S.cp&&S.cp.ok)S.cp.note=m.note}).catch(()=>{})}).catch(()=>{S.cp={ok:false,msg:'לא הצלחנו לבדוק את הקוד, נסו שוב'}}).finally(()=>{S.cpBusy=false;paint();const el=document.getElementById('cocp');if(el)el.focus()})}
 function sendLead(){if(!CFG.leadsUrl)return;const f=S.f,k=KITS[S.kit];const d=new URLSearchParams({order:S.oid,name:f.nm,phone:f.ph,email:f.em,street:f.ad,city:f.ct,notes:f.nt,package:k[0],color:S.color==='black'?'שחור':'כסוף',qty:S.qty,subtotal:k[2]*S.qty,total:TOT().tot,coupon:S.cp&&S.cp.ok?S.cp.code:'',page:location.href});try{fetch(CFG.leadsUrl,{method:'POST',mode:'no-cors',body:d})}catch(e){}}
 /* real payment (Morning): CFG.payUrl = the "LOX - תשלומים" Apps Script web app (tools/payments-apps-script.gs).
    The script prices the order itself and returns Morning's payment page, shown here in a window over the site. */
@@ -248,13 +248,49 @@ function payDone(s,o){payClose();if(s==='ok'){if(o)S.oid=o;S.paid=true;S.done=tr
 /* back from a full-page payment (pay.html → /?pay=ok&o=…#buy) */
 try{const q=new URLSearchParams(location.search);if(q.get('pay')){S.oid=q.get('o')||'';if(q.get('pay')==='ok'){S.paid=true;S.done=true}history.replaceState(null,'',location.pathname+'#buy')}}catch(e){}
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.lox==='pay')payDone(e.data.s,e.data.o)});
+/* ---------- checkout form rules (Tal, 18 Dec) ----------
+   names: letters only · phone: Israeli mobile 05X + 7 digits · email optional, typo hint ·
+   city + street from the official Israeli list (data.gov.il, Population Authority), house number */
+const AD={cities:null,streets:{},busy:false};
+const GOV='https://data.gov.il/api/3/action/datastore_search?resource_id=';
+const clean=v=>String(v||'').replace(/\s+/g,' ').trim();
+function dl(id,items){let d=document.getElementById(id);if(!d){d=document.createElement('datalist');d.id=id;document.body.appendChild(d)}d.innerHTML=items.map(x=>`<option value="${esc(x)}">`).join('')}
+function loadCities(){if(AD.busy)return;AD.busy=true;AD.cities=[];
+ try{const c=JSON.parse(sessionStorage.getItem('lox_cities')||'null');if(c){AD.cities=c;dl('dl-ct',c.map(x=>x[1]));return}}catch(e){}
+ fetch(GOV+'5c78e9fa-c2e2-4771-93ff-7f400a12f7ba&limit=2000&fields='+encodeURIComponent('סמל_ישוב,שם_ישוב')).then(r=>r.json()).then(j=>{
+  const c=j.result.records.map(r=>[+r['סמל_ישוב'],clean(r['שם_ישוב'])]).filter(r=>r[0]>0&&r[1]).sort((a,b)=>a[1].localeCompare(b[1],'he'));
+  AD.cities=c;dl('dl-ct',c.map(x=>x[1]));try{sessionStorage.setItem('lox_cities',JSON.stringify(c))}catch(e){}if(S.f.ct)loadStreets()}).catch(()=>{AD.cities=[]})}
+const cityOf=n=>(AD.cities||[]).find(c=>c[1]===clean(n));
+function loadStreets(){const c=cityOf(S.f.ct);if(!c){dl('dl-ad',[]);return}if(AD.streets[c[0]]){dl('dl-ad',AD.streets[c[0]]);return}
+ AD.streets[c[0]]=[];fetch(GOV+'9ad3862c-8391-4b2f-84a4-2d4c68625f4b&limit=5000&fields='+encodeURIComponent('שם_רחוב')+'&filters='+encodeURIComponent(JSON.stringify({'סמל_ישוב':c[0]}))).then(r=>r.json()).then(j=>{
+  const st=[...new Set(j.result.records.map(r=>clean(r['שם_רחוב'])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));AD.streets[c[0]]=st;if(cityOf(S.f.ct)===c)dl('dl-ad',st)}).catch(()=>{delete AD.streets[c[0]]})}
+const phoneNorm=v=>{let d=String(v||'').replace(/[^\d+]/g,'');if(d.startsWith('+972'))d='0'+d.slice(4);else if(d.startsWith('972'))d='0'+d.slice(3);return d.replace(/\D/g,'')};
+const MAILS=['gmail.com','walla.co.il','walla.com','hotmail.com','hotmail.co.il','yahoo.com','outlook.com','live.com','icloud.com','me.com','bezeqint.net','012.net.il','netvision.net.il','zahav.net.il','gmx.com','aol.com'];
+const lev=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]};
+function emailHint(e){const [u,dm]=e.toLowerCase().split('@');if(!dm||MAILS.includes(dm))return '';
+ const best=MAILS.map(x=>[x,lev(dm,x)]).sort((a,b)=>a[1]-b[1])[0];if(best[1]<=2)return u+'@'+best[0];
+ const fix=dm.replace(/\.(con|cmo|cm|om|comm|vom|xom|co\.il\.)$/,'.com').replace(/\.co\.ill$|\.co\.l$|,il$/,'.co.il');return fix!==dm?u+'@'+fix:''}
+function validate(){const f=S.f,fe={},nameOk=v=>/^[\u05D0-\u05EAa-zA-Z][\u05D0-\u05EAa-zA-Z'"׳״\- ]*[\u05D0-\u05EAa-zA-Z'׳]$/.test(clean(v));
+ if(!nameOk(f.fn))fe.fn=clean(f.fn)?'שם פרטי באותיות בלבד':'נא למלא שם פרטי';
+ if(!nameOk(f.ln))fe.ln=clean(f.ln)?'שם משפחה באותיות בלבד':'נא למלא שם משפחה';
+ if(!/^05\d{8}$/.test(phoneNorm(f.ph)))fe.ph=clean(f.ph)?'מספר נייד ישראלי לא תקין (למשל 050-1234567)':'נא למלא טלפון נייד';
+ const em=clean(f.em);f.em=em;S.emHint='';
+ if(em&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))fe.em='כתובת האימייל לא תקינה';
+ else if(em&&!S.emOk){S.emHint=emailHint(em);if(S.emHint){S.emOk=true}}
+ const hasList=AD.cities&&AD.cities.length,c=cityOf(f.ct);
+ if(!clean(f.ct))fe.ct='נא לבחור עיר';else if(hasList&&!c)fe.ct='בחרו עיר מהרשימה';
+ const st=c&&AD.streets[c[0]];
+ if(!clean(f.ad))fe.ad='נא לבחור רחוב';else if(st&&st.length&&!st.includes(clean(f.ad)))fe.ad='בחרו רחוב מהרשימה';
+ if(!/^\d{1,4}\s*[\u05D0-\u05EA]?(\/\d{1,4})?$/.test(clean(f.hn)))fe.hn=clean(f.hn)?'מספר בית לא תקין':'נא למלא מספר בית';
+ S.fe=fe;return !Object.keys(fe).length&&!S.emHint}
 function checkout(){
- const f=S.f, inp=(id,l,ac,t='text')=>`<div class="fld"><label for="co${id}">${l}</label><input id="co${id}" data-f="${id}" type="${t}" autocomplete="${ac}" value="${esc(f[id])}"></div>`;
+ const f=S.f, fe=S.fe||{}, inp=(id,l,ac,t='text',x='')=>`<div class="fld fld-${id}${fe[id]?' bad':''}"><label for="co${id}">${l}</label><input id="co${id}" data-f="${id}" type="${t}" autocomplete="${ac}" value="${esc(f[id])}" ${x}${fe[id]?' aria-invalid="true"':''}>${fe[id]?`<p class="err">${fe[id]}</p>`:''}${id==='em'&&S.emHint&&!fe.em?`<p class="warn">נראה שיש טעות באימייל. התכוונתם ל-<button class="lnk" data-emfix dir="ltr">${esc(S.emHint)}</button>?</p>`:''}</div>`;
+ if(!AD.cities)loadCities();
  return `<div class="co" id="co">${CFG.payUrl?'':'<p class="demo">סביבת הדגמה: התשלום עדיין לא פעיל, ולא יתבצע חיוב</p>'}<h2 id="cofin">השלמת הזמנה</h2><p>עוד כמה פרטים, והדלת שלכם בדרך להיות חכמה.</p>
-  <h3>פרטים למשלוח</h3><div class="flds">${inp('nm','שם מלא *','name')}${inp('ph','טלפון *','tel','tel')}${inp('em','אימייל','email','email')}${inp('ad','רחוב ומספר *','street-address')}${inp('ct','עיר *','address-level2')}${inp('nt','הערות למשלוח','off')}</div>
+  <h3>פרטים למשלוח</h3><div class="flds">${inp('fn','שם פרטי *','given-name')}${inp('ln','שם משפחה *','family-name')}${inp('ph','טלפון נייד *','tel','tel','inputmode="tel" placeholder="05X-XXXXXXX"')}${inp('em','אימייל','email','email','dir="ltr"')}${inp('ct','עיר *','off','text','list="dl-ct" placeholder="התחילו להקליד ובחרו מהרשימה"')}${inp('ad','רחוב *','off','text','list="dl-ad" placeholder="'+(f.ct?'בחרו רחוב מהרשימה':'קודם בוחרים עיר')+'"')}${inp('hn','מספר בית *','off','text','inputmode="numeric"')}${inp('nt','הערות למשלוח','off')}</div>
   <div class="cpn"><label for="cocp">קוד הנחה</label><div class="cpn-row"><input id="cocp" placeholder="רישמו קוד" autocomplete="off" value="${esc(S.cpIn||'')}"><button class="btn b2 sm" data-cpn ${S.cpBusy?'disabled':''}>${S.cpBusy?'בודק…':'עדכון'}</button></div>${S.cp?(S.cp.ok?`<p class="cpn-ok">✓ הקוד ${esc(S.cp.code)} הופעל</p>`:`<p class="err">${esc(S.cp.msg)}</p>`):''}</div>
-  <div class="sum"><div><span>מחיר ליחידה</span><span class="lat">${ils(KITS[S.kit][2])}</span></div><div><span>משלוח</span><span>חינם</span></div>${TOT().d?`<div class="disc"><span>הנחה (${esc(S.cp.code)})</span><span class="lat">−${ils(TOT().d)}</span></div>`:''}<div class="tot"><span>סה"כ</span><span class="lat">${ils(TOT().tot)}</span></div></div>
-  ${S.err?'<p class="err">נא למלא את כל שדות החובה (*)</p>':''}${S.payErr?`<p class="err">${esc(S.payErr)}</p>`:''}
+  <div class="sum"><div><span>מחיר ליחידה</span><span class="lat">${ils(KITS[S.kit][2])}</span></div><div><span>משלוח</span><span>חינם</span></div>${TOT().d?`<div class="disc"><span>הנחה (${esc(S.cp.code)})</span><span class="lat">−${ils(TOT().d)}</span></div>`:''}<div class="tot"><span>סה"כ</span><span class="lat">${ils(TOT().tot)}</span></div>${S.cp&&S.cp.ok&&S.cp.note?`<small class="cp-note">${esc(S.cp.note)}</small>`:''}</div>
+  ${S.err?'<p class="err">יש לתקן את הפרטים המסומנים למעלה</p>':''}${S.payErr?`<p class="err">${esc(S.payErr)}</p>`:''}
   <button class="btn b1 wide" data-submit ${S.payBusy?'disabled':''}>${S.payBusy?'רק רגע…':'מעבר לתשלום · '+ils(TOT().tot)}</button>${PAYS}</div>`;
 }
 
@@ -315,11 +351,13 @@ root.addEventListener('click',e=>{
  if('co' in d){S.co=true;paint();go('co');return}
  if('cpn' in d){e.preventDefault();checkCoupon();return}
  if(d.pm){S.pm=d.pm;paint();return}
- if('submit' in d){const f=S.f;if(!f.nm.trim()||!f.ph.trim()||!f.ad.trim()||!f.ct.trim()){S.err=true;paint();go('co');return}
+ if('emfix' in d){S.f.em=S.f.em.replace(/@.*$/,'')+'@'+S.emHint.split('@')[1];S.emHint='';S.emOk=false;paint();return}
+ if('submit' in d){const f=S.f;if(!validate()){S.err=true;paint();go(Object.keys(S.fe).length?'co'+Object.keys(S.fe)[0]:'coem');return}
+  f.nm=f.fn.trim()+' '+f.ln.trim();f.ph=phoneNorm(f.ph);f.ad=f.ad.trim()+' '+f.hn.trim();
   S.err=false;S.payErr='';S.oid='LOX-'+Date.now().toString(36).toUpperCase().slice(-6);sendLead();if(CFG.payUrl){startPay();return}t.textContent='רק רגע…';setTimeout(()=>{S.done=true;S.co=false;paint();toTop()},900);return}
  if(t.classList.contains('ann-s')&&!PAGES[t.getAttribute('href').slice(1)]){return}
 });
-root.addEventListener('input',e=>{const t=e.target;if(t.dataset.f)S.f[t.dataset.f]=t.value;if(t.id==='cocp'){S.cpIn=t.value;}if(t.id==='lxnm')S.lead.nm=t.value;if(t.id==='lxph')S.lead.ph=t.value});
+root.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){S.f[t.dataset.f]=t.value;if(t.dataset.f==='ct')loadStreets();if(t.dataset.f==='em')S.emOk=false}if(t.id==='cocp'){S.cpIn=t.value;}if(t.id==='lxnm')S.lead.nm=t.value;if(t.id==='lxph')S.lead.ph=t.value});
 root.addEventListener('submit',e=>{e.preventDefault();if(!S.lead.nm.trim()||!S.lead.ph.trim()){S.leadErr=true;paint();return}S.leadErr=false;S.leadSent=true;paint();window.open(WA('בקשת בדיקת התאמה: '+S.lead.nm+', '+S.lead.ph),'_blank','noopener')});
 // rotating banner
 setInterval(()=>{if(document.hidden)return;S.slide=(S.slide+1)%C.banner.length;root.querySelectorAll('.ann-s').forEach((s,i)=>s.classList.toggle('on',i===S.slide))},3800);
