@@ -314,3 +314,6 @@ body.v-light.noscroll .shop{display:none}
 .v-light .incl .tk{width:22px;height:22px;flex:none;fill:#C1B6FA;stroke:#0A0A0B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .v-light .incl .tk circle{stroke:none}
 .v-light .incl .tk path{fill:none}
+
+/* order received: tick in the WhatsApp/LOX green */
+.ord .r-mark{background:var(--wa,#58CB69);color:#06210d}
